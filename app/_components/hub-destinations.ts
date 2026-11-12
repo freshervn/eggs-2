@@ -5,16 +5,7 @@ export type HubLink = {
   accentClass: string;
 };
 
-const localOnlyDestinations: HubLink[] = [
-  {
-    href: "/jira",
-    label: "Jira",
-    description: "Your Jira tasks via jira-cli",
-    accentClass: "border-l-[#0052CC]",
-  },
-];
-
-const sharedDestinations: HubLink[] = [
+const hubDestinations: HubLink[] = [
   {
     href: "/me",
     label: "About me",
@@ -96,18 +87,5 @@ const sharedDestinations: HubLink[] = [
 ];
 
 export function getHubDestinations(): HubLink[] {
-  if (process.env.LOCAL_HUB_MENU !== "1") {
-    return sharedDestinations;
-  }
-
-  const chatIndex = sharedDestinations.findIndex((item) => item.href === "/chat");
-  if (chatIndex === -1) {
-    return [...localOnlyDestinations, ...sharedDestinations];
-  }
-
-  return [
-    ...sharedDestinations.slice(0, chatIndex + 1),
-    ...localOnlyDestinations,
-    ...sharedDestinations.slice(chatIndex + 1),
-  ];
+  return hubDestinations;
 }
