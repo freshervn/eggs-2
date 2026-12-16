@@ -192,7 +192,7 @@ export default function ShelfcodeApp() {
           ← Eggs
         </Link>
         <div className="shelfcode-brand-block">
-          <p className="shelfcode-brand">Shelfcode</p>
+          <p className="shelfcode-brand">Quản lý hàng</p>
           <p className="shelfcode-tagline">
             Quét · đặt tên mã hàng · gắn lên sơ đồ
           </p>
@@ -428,10 +428,10 @@ export default function ShelfcodeApp() {
         .shelfcode-brand {
           margin: 0;
           font-family: var(--font-sc-display), sans-serif;
-          font-size: clamp(2.4rem, 10vw, 3.4rem);
+          font-size: clamp(1.9rem, 7.5vw, 2.8rem);
           font-weight: 800;
-          letter-spacing: -0.04em;
-          line-height: 0.92;
+          letter-spacing: -0.03em;
+          line-height: 1.05;
           color: var(--sc-ink);
         }
 
