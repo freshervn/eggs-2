@@ -85,6 +85,12 @@ const hubDestinations: HubLink[] = [
     accentClass: "border-l-emerald-500",
   },
   {
+    href: "/house",
+    label: "House designer",
+    description: "Place walls, doors & furniture in 3D · switch to blueprint view",
+    accentClass: "border-l-sky-600",
+  },
+  {
     href: "/test",
     label: "Test",
     description: "Blank test screen",
