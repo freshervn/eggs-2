@@ -76,10 +76,26 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
     }
 
     async function startZxing(stream: MediaStream, video: HTMLVideoElement) {
-      const { BrowserMultiFormatReader } = await import("@zxing/browser");
-      const reader = new BrowserMultiFormatReader(undefined, {
-        delayBetweenScanAttempts: 120,
-        delayBetweenScanSuccess: 800,
+      const [{ BrowserMultiFormatReader, BarcodeFormat }, { DecodeHintType }] =
+        await Promise.all([
+          import("@zxing/browser"),
+          import("@zxing/library"),
+        ]);
+
+      const hints = new Map();
+      hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+        BarcodeFormat.EAN_13,
+        BarcodeFormat.EAN_8,
+        BarcodeFormat.CODE_128,
+        BarcodeFormat.QR_CODE,
+        BarcodeFormat.UPC_A,
+        BarcodeFormat.UPC_E,
+      ]);
+      hints.set(DecodeHintType.TRY_HARDER, true);
+
+      const reader = new BrowserMultiFormatReader(hints, {
+        delayBetweenScanAttempts: 80,
+        delayBetweenScanSuccess: 600,
       });
 
       const controls = await reader.decodeFromStream(
@@ -96,7 +112,7 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
         },
       );
       zxingControlsRef.current = controls;
-      setHint("Đưa mã vạch vào khung — đang quét…");
+      setHint("Đưa mã vạch vào khung xanh — giữ vững 1–2 giây…");
     }
 
     async function start() {
@@ -109,8 +125,8 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: "environment" },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
           },
           audio: false,
         });
@@ -121,21 +137,28 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
         streamRef.current = stream;
         const video = videoRef.current;
         if (!video) return;
-        video.srcObject = stream;
+        // ZXing gắn stream vào video; chỉ play sẵn nếu dùng detector gốc.
         video.setAttribute("playsinline", "true");
         video.setAttribute("webkit-playsinline", "true");
-        await video.play();
-        if (cancelled) return;
-        setCameraReady(true);
+        video.muted = true;
 
-        const usedNative = await startNativeDetector(video);
-        if (cancelled) return;
-        if (usedNative) {
-          setHint("Đưa mã vạch vào khung — đang quét…");
-          return;
+        const hasNative = typeof window.BarcodeDetector === "function";
+        if (hasNative) {
+          video.srcObject = stream;
+          await video.play();
+          if (cancelled) return;
+          setCameraReady(true);
+          const usedNative = await startNativeDetector(video);
+          if (cancelled) return;
+          if (usedNative) {
+            setHint("Đưa mã vạch vào khung xanh — giữ vững 1–2 giây…");
+            return;
+          }
         }
 
-        // Safari / iOS và nhiều trình duyệt khác: dùng ZXing.
+        // Safari / iOS: ZXing quét liên tục từ camera.
+        setCameraReady(true);
+        setHint("Đang khởi động bộ quét…");
         await startZxing(stream, video);
       } catch (err) {
         const message =
