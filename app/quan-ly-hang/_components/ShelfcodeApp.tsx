@@ -14,17 +14,29 @@ import {
   searchCatalog,
   type Product,
 } from "../_data/catalog";
-import { slotById, zoneById, type FloorSlot } from "../_data/floor";
+import {
+  floorById,
+  newSlotId,
+  slotById,
+  zoneById,
+  type FloorSlot,
+} from "../_data/floor";
 import {
   defaultState,
+  deleteSlot,
   placeProduct,
   readState,
   removePlacement,
+  resizeFloor,
+  setActiveFloor,
+  updateFloor,
   upsertProduct,
+  upsertSlot,
   writeState,
   type Placement,
   type ShelfcodeState,
 } from "../_lib/storage";
+import FloorEditor from "./FloorEditor";
 import Scanner from "./Scanner";
 import StoreMap from "./StoreMap";
 
@@ -46,7 +58,7 @@ const mono = JetBrains_Mono({
   variable: "--font-sc-mono",
 });
 
-type Mode = "browse" | "place" | "find";
+type Mode = "browse" | "place" | "find" | "edit";
 
 export default function ShelfcodeApp() {
   const [ready, setReady] = useState(false);
@@ -83,6 +95,9 @@ export default function ShelfcodeApp() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
+  const activeFloor =
+    floorById(state.floors, state.activeFloorId) ?? state.floors[0];
+
   const highlightCodes =
     mode === "find" && deferredQuery.trim()
       ? searchCatalog(state.catalog, deferredQuery).map((p) => p.code)
@@ -90,16 +105,21 @@ export default function ShelfcodeApp() {
         ? [activeProduct.code]
         : [];
 
-  const selectedSlot = selectedSlotId ? slotById(selectedSlotId) : undefined;
-  const slotPlacements: Array<Placement & { product?: Product }> =
-    selectedSlot
-      ? state.placements
-          .filter((p) => p.slotId === selectedSlot.id)
-          .map((p) => ({
-            ...p,
-            product: state.catalog.find((c) => c.code === p.code),
-          }))
-      : [];
+  const selectedSlot = selectedSlotId
+    ? slotById(activeFloor, selectedSlotId)
+    : undefined;
+
+  const slotPlacements: Array<Placement & { product?: Product }> = selectedSlot
+    ? state.placements
+        .filter(
+          (p) =>
+            p.floorId === activeFloor.id && p.slotId === selectedSlot.id,
+        )
+        .map((p) => ({
+          ...p,
+          product: state.catalog.find((c) => c.code === p.code),
+        }))
+    : [];
 
   const findResults =
     mode === "find" && deferredQuery.trim()
@@ -108,6 +128,11 @@ export default function ShelfcodeApp() {
 
   function commit(next: ShelfcodeState) {
     setState(next);
+  }
+
+  function switchFloor(floorId: string) {
+    commit(setActiveFloor(state, floorId));
+    setSelectedSlotId(null);
   }
 
   function handleScan(code: string) {
@@ -124,9 +149,17 @@ export default function ShelfcodeApp() {
     setActiveProduct(product);
     setDraftName(product.name);
     setMode("place");
-    setSelectedSlotId(
-      state.placements.find((p) => p.code === code)?.slotId ?? null,
-    );
+
+    const placed = state.placements.find((p) => p.code === code);
+    if (placed) {
+      if (placed.floorId !== state.activeFloorId) {
+        commit(setActiveFloor(state, placed.floorId));
+      }
+      setSelectedSlotId(placed.slotId);
+    } else {
+      setSelectedSlotId(null);
+    }
+
     setToast(
       existing ? `Đã tìm thấy ${existing.name}` : "Mã mới — hãy đặt tên hàng",
     );
@@ -144,13 +177,29 @@ export default function ShelfcodeApp() {
           `Hàng ${activeProduct.code.slice(-4)}`,
       };
       let next = upsertProduct(state, named);
-      next = placeProduct(next, named.code, slot.id);
+      next = placeProduct(next, named.code, activeFloor.id, slot.id);
       commit(next);
       setActiveProduct(named);
       setToast(
-        `Đã gắn ${named.name} → ${zoneById(slot.zoneId).name} · ${slot.label}`,
+        `Đã gắn ${named.name} → ${activeFloor.name} · ${zoneById(slot.zoneId).name} · ${slot.label}`,
       );
     }
+  }
+
+  function handleSelectEmptyCell(col: number, row: number) {
+    if (mode !== "edit") return;
+    const slot: FloorSlot = {
+      id: newSlotId(),
+      zoneId: "custom",
+      label: `Ô ${col + 1}-${row + 1}`,
+      col,
+      row,
+      w: 1,
+      h: 1,
+    };
+    commit(upsertSlot(state, activeFloor.id, slot));
+    setSelectedSlotId(slot.id);
+    setToast("Đã thêm ô mới");
   }
 
   function saveName() {
@@ -175,16 +224,32 @@ export default function ShelfcodeApp() {
     setActiveProduct(product);
     setDraftName(product.name);
     const placed = state.placements.find((p) => p.code === product.code);
-    setSelectedSlotId(placed?.slotId ?? null);
-    setToast(
-      placed
-        ? `${product.name} đang trên sơ đồ`
-        : `${product.name} chưa được gắn kệ`,
-    );
+    if (placed) {
+      if (placed.floorId !== state.activeFloorId) {
+        commit(setActiveFloor(state, placed.floorId));
+      }
+      setSelectedSlotId(placed.slotId);
+      const floor = floorById(state.floors, placed.floorId);
+      setToast(`${product.name} · ${floor?.name ?? "Sơ đồ"}`);
+    } else {
+      setSelectedSlotId(null);
+      setToast(`${product.name} chưa được gắn kệ`);
+    }
+  }
+
+  function placementLabel(code: string) {
+    const placed = state.placements.find((p) => p.code === code);
+    if (!placed) return "Chưa gắn";
+    const floor = floorById(state.floors, placed.floorId);
+    const slot = slotById(floor, placed.slotId);
+    if (!floor || !slot) return "Chưa gắn";
+    return `${floor.name} · ${zoneById(slot.zoneId).short} · ${slot.label}`;
   }
 
   return (
-    <div className={`${display.variable} ${sans.variable} ${mono.variable} shelfcode-root`}>
+    <div
+      className={`${display.variable} ${sans.variable} ${mono.variable} shelfcode-root`}
+    >
       <div className="shelfcode-atmosphere" aria-hidden="true" />
 
       <header className="shelfcode-top">
@@ -197,17 +262,35 @@ export default function ShelfcodeApp() {
             Quét · đặt tên mã hàng · gắn lên sơ đồ
           </p>
         </div>
+
+        <div className="shelfcode-floors" role="tablist" aria-label="Mặt sàn">
+          {state.floors.map((floor) => (
+            <button
+              key={floor.id}
+              type="button"
+              role="tab"
+              aria-selected={floor.id === activeFloor.id}
+              className={`shelfcode-floor-tab${floor.id === activeFloor.id ? " is-active" : ""}`}
+              onClick={() => switchFloor(floor.id)}
+            >
+              {floor.name}
+            </button>
+          ))}
+        </div>
       </header>
 
       <main className="shelfcode-main">
         <section className="shelfcode-map-stage" aria-label="Sơ đồ mặt bằng">
           <StoreMap
+            floor={activeFloor}
             placements={state.placements}
             catalog={state.catalog}
             selectedSlotId={selectedSlotId}
             highlightCodes={highlightCodes}
             placing={mode === "place" && !!activeProduct}
+            editing={mode === "edit"}
             onSelectSlot={handleSelectSlot}
+            onSelectEmptyCell={handleSelectEmptyCell}
           />
         </section>
 
@@ -218,6 +301,7 @@ export default function ShelfcodeApp() {
                 ["browse", "Sơ đồ"],
                 ["place", "Gắn kệ"],
                 ["find", "Tìm"],
+                ["edit", "Sửa"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -236,6 +320,29 @@ export default function ShelfcodeApp() {
             ))}
           </div>
 
+          {mode === "edit" ? (
+            <FloorEditor
+              floor={activeFloor}
+              selectedSlot={selectedSlot ?? null}
+              onRenameFloor={(name) =>
+                commit(updateFloor(state, activeFloor.id, { name }))
+              }
+              onResize={(cols, rows) => {
+                commit(resizeFloor(state, activeFloor.id, cols, rows));
+                setSelectedSlotId(null);
+              }}
+              onChangeSlot={(slot) => {
+                commit(upsertSlot(state, activeFloor.id, slot));
+                setSelectedSlotId(slot.id);
+              }}
+              onDeleteSlot={(slotId) => {
+                commit(deleteSlot(state, activeFloor.id, slotId));
+                setSelectedSlotId(null);
+                setToast("Đã xóa ô");
+              }}
+            />
+          ) : null}
+
           {mode === "find" ? (
             <div className="shelfcode-find">
               <label htmlFor="shelfcode-find">Tìm theo tên hoặc mã</label>
@@ -248,32 +355,22 @@ export default function ShelfcodeApp() {
               />
               {findResults.length > 0 ? (
                 <ul className="shelfcode-results">
-                  {findResults.map((product) => {
-                    const placed = state.placements.find(
-                      (p) => p.code === product.code,
-                    );
-                    const slot = placed ? slotById(placed.slotId) : undefined;
-                    return (
-                      <li key={product.code}>
-                        <button
-                          type="button"
-                          onClick={() => focusFindResult(product)}
-                        >
-                          <span className="shelfcode-result-name">
-                            {product.name}
-                          </span>
-                          <span className="shelfcode-result-meta">
-                            <span className="shelfcode-code">{product.code}</span>
-                            <span>
-                              {slot
-                                ? `${zoneById(slot.zoneId).short} · ${slot.label}`
-                                : "Chưa gắn"}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
+                  {findResults.map((product) => (
+                    <li key={product.code}>
+                      <button
+                        type="button"
+                        onClick={() => focusFindResult(product)}
+                      >
+                        <span className="shelfcode-result-name">
+                          {product.name}
+                        </span>
+                        <span className="shelfcode-result-meta">
+                          <span className="shelfcode-code">{product.code}</span>
+                          <span>{placementLabel(product.code)}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
                 </ul>
               ) : null}
             </div>
@@ -294,7 +391,9 @@ export default function ShelfcodeApp() {
               <p className="shelfcode-active-name">
                 {draftName.trim() || "Chưa đặt tên"}
               </p>
-              <p className="shelfcode-code shelfcode-code-lg">{activeProduct.code}</p>
+              <p className="shelfcode-code shelfcode-code-lg">
+                {activeProduct.code}
+              </p>
               <label htmlFor="shelfcode-name">Sửa tên hàng</label>
               <div className="shelfcode-name-row">
                 <input
@@ -303,13 +402,17 @@ export default function ShelfcodeApp() {
                   onChange={(e) => setDraftName(e.target.value)}
                   placeholder="Nhập tên trên kệ"
                 />
-                <button type="button" className="shelfcode-primary" onClick={saveName}>
+                <button
+                  type="button"
+                  className="shelfcode-primary"
+                  onClick={saveName}
+                >
                   Lưu
                 </button>
               </div>
               <p className="shelfcode-hint">
-                Chạm một ô trên sơ đồ để gắn sản phẩm. Ghim hiện tên và 4 số cuối
-                của mã.
+                Đang gắn trên <strong>{activeFloor.name}</strong>. Chạm một ô
+                trên sơ đồ để ghim. Ghim hiện tên và 4 số cuối của mã.
               </p>
             </div>
           ) : null}
@@ -317,7 +420,8 @@ export default function ShelfcodeApp() {
           {mode === "browse" && selectedSlot ? (
             <div className="shelfcode-slot-detail">
               <p className="shelfcode-product-kicker">
-                {zoneById(selectedSlot.zoneId).name} · {selectedSlot.label}
+                {activeFloor.name} · {zoneById(selectedSlot.zoneId).name} ·{" "}
+                {selectedSlot.label}
               </p>
               {slotPlacements.length === 0 ? (
                 <p className="shelfcode-hint">Ô này chưa có hàng.</p>
@@ -353,15 +457,17 @@ export default function ShelfcodeApp() {
             </div>
           ) : null}
 
-          <div className="shelfcode-actions">
-            <button
-              type="button"
-              className="shelfcode-scan-cta"
-              onClick={() => setScannerOpen(true)}
-            >
-              Quét sản phẩm
-            </button>
-          </div>
+          {mode !== "edit" ? (
+            <div className="shelfcode-actions">
+              <button
+                type="button"
+                className="shelfcode-scan-cta"
+                onClick={() => setScannerOpen(true)}
+              >
+                Quét sản phẩm
+              </button>
+            </div>
+          ) : null}
         </section>
       </main>
 
@@ -442,6 +548,29 @@ export default function ShelfcodeApp() {
           font-weight: 500;
         }
 
+        .shelfcode-floors {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.4rem;
+          animation: shelfcode-rise 0.75s 0.04s ease both;
+        }
+
+        .shelfcode-floor-tab {
+          border: 1px solid var(--sc-line);
+          background: rgba(255, 255, 255, 0.55);
+          color: var(--sc-muted);
+          font: inherit;
+          font-weight: 700;
+          padding: 0.7rem 0.75rem;
+          cursor: pointer;
+        }
+
+        .shelfcode-floor-tab.is-active {
+          background: var(--sc-ink);
+          border-color: var(--sc-ink);
+          color: #f4f8f5;
+        }
+
         .shelfcode-main {
           position: relative;
           z-index: 2;
@@ -466,7 +595,7 @@ export default function ShelfcodeApp() {
         .shelfcode-grid {
           display: grid;
           gap: 0.35rem;
-          min-height: min(58dvh, 28rem);
+          min-height: min(52dvh, 28rem);
         }
 
         .shelfcode-slot {
@@ -487,6 +616,16 @@ export default function ShelfcodeApp() {
             transform 160ms ease,
             box-shadow 160ms ease,
             border-color 160ms ease;
+        }
+
+        .shelfcode-slot-ghost {
+          background: rgba(255, 255, 255, 0.28);
+          border-style: dashed;
+          border-color: rgba(16, 35, 31, 0.28);
+        }
+
+        .shelfcode-slot.is-editing {
+          border-style: dashed;
         }
 
         .shelfcode-slot:hover,
@@ -588,7 +727,7 @@ export default function ShelfcodeApp() {
 
         .shelfcode-modes {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
+          grid-template-columns: repeat(4, 1fr);
           gap: 0.35rem;
         }
 
@@ -597,8 +736,9 @@ export default function ShelfcodeApp() {
           background: transparent;
           color: var(--sc-muted);
           font-weight: 600;
-          padding: 0.55rem 0.4rem;
+          padding: 0.55rem 0.25rem;
           cursor: pointer;
+          font-size: 0.88rem;
         }
 
         .shelfcode-mode.is-active {
@@ -609,14 +749,18 @@ export default function ShelfcodeApp() {
 
         .shelfcode-find,
         .shelfcode-product,
-        .shelfcode-slot-detail {
+        .shelfcode-slot-detail,
+        .shelfcode-editor,
+        .shelfcode-slot-edit {
           display: grid;
           gap: 0.45rem;
         }
 
         .shelfcode-find label,
         .shelfcode-product label,
-        .shelfcode-manual label {
+        .shelfcode-manual label,
+        .shelfcode-editor label,
+        .shelfcode-slot-edit label {
           font-size: 0.78rem;
           font-weight: 600;
           color: var(--sc-muted);
@@ -624,7 +768,10 @@ export default function ShelfcodeApp() {
 
         .shelfcode-find input,
         .shelfcode-product input,
-        .shelfcode-manual input {
+        .shelfcode-manual input,
+        .shelfcode-editor input,
+        .shelfcode-slot-edit input,
+        .shelfcode-slot-edit select {
           width: 100%;
           border: 1px solid var(--sc-line);
           background: #fff;
@@ -635,9 +782,35 @@ export default function ShelfcodeApp() {
 
         .shelfcode-find input:focus,
         .shelfcode-product input:focus,
-        .shelfcode-manual input:focus {
+        .shelfcode-manual input:focus,
+        .shelfcode-editor input:focus,
+        .shelfcode-slot-edit input:focus,
+        .shelfcode-slot-edit select:focus {
           outline: 2px solid color-mix(in srgb, var(--sc-accent) 55%, white);
           outline-offset: 1px;
+        }
+
+        .shelfcode-size-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0.65rem;
+        }
+
+        .shelfcode-stepper {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.35rem;
+          border: 1px solid var(--sc-line);
+          background: #fff;
+          padding: 0.35rem 0.5rem;
+          font-family: var(--font-sc-mono), monospace;
+          font-weight: 600;
+        }
+
+        .shelfcode-stepper .shelfcode-ghost {
+          font-size: 1.1rem;
+          min-width: 1.6rem;
         }
 
         .shelfcode-results {
@@ -735,7 +908,8 @@ export default function ShelfcodeApp() {
         }
 
         .shelfcode-scan-cta,
-        .shelfcode-primary {
+        .shelfcode-primary,
+        .shelfcode-danger {
           border: none;
           background: var(--sc-accent);
           color: #f7fff9;
@@ -743,6 +917,11 @@ export default function ShelfcodeApp() {
           font-weight: 700;
           padding: 0.9rem 1rem;
           cursor: pointer;
+        }
+
+        .shelfcode-danger {
+          background: color-mix(in srgb, var(--sc-danger) 88%, black);
+          margin-top: 0.25rem;
         }
 
         .shelfcode-scan-cta {

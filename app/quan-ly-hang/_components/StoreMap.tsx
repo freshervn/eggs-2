@@ -1,38 +1,51 @@
 "use client";
 
-import {
-  FLOOR_COLS,
-  FLOOR_ROWS,
-  FLOOR_SLOTS,
-  zoneById,
-  type FloorSlot,
-} from "../_data/floor";
+import { zoneById, type FloorPlan, type FloorSlot } from "../_data/floor";
 import type { Product } from "../_data/catalog";
 import type { Placement } from "../_lib/storage";
 
 type StoreMapProps = {
+  floor: FloorPlan;
   placements: Placement[];
   catalog: Product[];
   selectedSlotId: string | null;
   highlightCodes: string[];
   placing: boolean;
+  editing?: boolean;
   onSelectSlot: (slot: FloorSlot) => void;
+  onSelectEmptyCell?: (col: number, row: number) => void;
 };
 
 function shortCode(code: string) {
   return code.slice(-4);
 }
 
+function coveredCells(floor: FloorPlan): Set<string> {
+  const set = new Set<string>();
+  for (const slot of floor.slots) {
+    for (let r = 0; r < slot.h; r += 1) {
+      for (let c = 0; c < slot.w; c += 1) {
+        set.add(`${slot.col + c},${slot.row + r}`);
+      }
+    }
+  }
+  return set;
+}
+
 export default function StoreMap({
+  floor,
   placements,
   catalog,
   selectedSlotId,
   highlightCodes,
   placing,
+  editing = false,
   onSelectSlot,
+  onSelectEmptyCell,
 }: StoreMapProps) {
+  const floorPlacements = placements.filter((p) => p.floorId === floor.id);
   const bySlot = new Map<string, Placement[]>();
-  for (const p of placements) {
+  for (const p of floorPlacements) {
     const list = bySlot.get(p.slotId) ?? [];
     list.push(p);
     bySlot.set(p.slotId, list);
@@ -40,17 +53,31 @@ export default function StoreMap({
 
   const productByCode = new Map(catalog.map((p) => [p.code, p]));
   const highlightSet = new Set(highlightCodes);
+  const covered = coveredCells(floor);
+
+  const emptyCells: Array<{ col: number; row: number }> = [];
+  if (editing) {
+    for (let row = 0; row < floor.rows; row += 1) {
+      for (let col = 0; col < floor.cols; col += 1) {
+        if (!covered.has(`${col},${row}`)) emptyCells.push({ col, row });
+      }
+    }
+  }
 
   return (
-    <div className="shelfcode-map" role="application" aria-label="Sơ đồ mặt bằng siêu thị">
+    <div
+      className="shelfcode-map"
+      role="application"
+      aria-label={`Sơ đồ mặt sàn ${floor.name}`}
+    >
       <div
         className="shelfcode-grid"
         style={{
-          gridTemplateColumns: `repeat(${FLOOR_COLS}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${FLOOR_ROWS}, minmax(4.6rem, 1fr))`,
+          gridTemplateColumns: `repeat(${floor.cols}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${floor.rows}, minmax(4.2rem, 1fr))`,
         }}
       >
-        {FLOOR_SLOTS.map((slot) => {
+        {floor.slots.map((slot) => {
           const zone = zoneById(slot.zoneId);
           const items = bySlot.get(slot.id) ?? [];
           const isSelected = selectedSlotId === slot.id;
@@ -66,6 +93,7 @@ export default function StoreMap({
                 isSelected ? "is-selected" : "",
                 hasHit ? "is-hit" : "",
                 placing ? "is-placing" : "",
+                editing ? "is-editing" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -83,7 +111,9 @@ export default function StoreMap({
                 <span className="shelfcode-slot-label">{slot.label}</span>
               </span>
 
-              {top.length > 0 ? (
+              {editing ? (
+                <span className="shelfcode-slot-empty">Chỉnh sửa</span>
+              ) : top.length > 0 ? (
                 <span className="shelfcode-pins">
                   {top.map((item) => {
                     const product = productByCode.get(item.code);
@@ -114,6 +144,22 @@ export default function StoreMap({
             </button>
           );
         })}
+
+        {emptyCells.map(({ col, row }) => (
+          <button
+            key={`empty-${col}-${row}`}
+            type="button"
+            className="shelfcode-slot shelfcode-slot-ghost"
+            style={{
+              gridColumn: `${col + 1} / span 1`,
+              gridRow: `${row + 1} / span 1`,
+            }}
+            onClick={() => onSelectEmptyCell?.(col, row)}
+            aria-label={`Ô trống cột ${col + 1} hàng ${row + 1}`}
+          >
+            <span className="shelfcode-slot-empty">+ Thêm ô</span>
+          </button>
+        ))}
       </div>
     </div>
   );
