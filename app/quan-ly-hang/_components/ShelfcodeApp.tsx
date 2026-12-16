@@ -1042,6 +1042,18 @@ export default function ShelfcodeApp() {
           gap: 0.4rem;
         }
 
+        .shelfcode-scan-actions {
+          display: grid;
+        }
+
+        .shelfcode-file-input {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          opacity: 0;
+          pointer-events: none;
+        }
+
         @keyframes shelfcode-rise {
           from {
             opacity: 0;
