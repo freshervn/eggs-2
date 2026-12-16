@@ -42,7 +42,7 @@ export default function StoreMap({
   const highlightSet = new Set(highlightCodes);
 
   return (
-    <div className="shelfcode-map" role="application" aria-label="Store floor map">
+    <div className="shelfcode-map" role="application" aria-label="Sơ đồ mặt bằng siêu thị">
       <div
         className="shelfcode-grid"
         style={{
@@ -76,7 +76,7 @@ export default function StoreMap({
               }}
               onClick={() => onSelectSlot(slot)}
               aria-pressed={isSelected}
-              aria-label={`${zone.name}, ${slot.label}${items.length ? `, ${items.length} products` : ""}`}
+              aria-label={`${zone.name}, ${slot.label}${items.length ? `, ${items.length} sản phẩm` : ""}`}
             >
               <span className="shelfcode-slot-meta">
                 <span className="shelfcode-slot-zone">{zone.short}</span>
@@ -94,7 +94,7 @@ export default function StoreMap({
                         className={`shelfcode-pin${hit ? " is-hit" : ""}`}
                       >
                         <span className="shelfcode-pin-name">
-                          {product?.name ?? "Unknown"}
+                          {product?.name ?? "Không rõ"}
                         </span>
                         <span className="shelfcode-pin-code">
                           #{shortCode(item.code)}
@@ -108,7 +108,7 @@ export default function StoreMap({
                 </span>
               ) : (
                 <span className="shelfcode-slot-empty">
-                  {placing ? "Tap to place" : "Empty"}
+                  {placing ? "Chạm để gắn" : "Trống"}
                 </span>
               )}
             </button>

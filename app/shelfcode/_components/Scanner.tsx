@@ -48,7 +48,7 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
       setSupported(hasDetector);
 
       if (!navigator.mediaDevices?.getUserMedia) {
-        setError("Camera not available on this device. Enter the code below.");
+        setError("Máy này không mở được camera. Hãy nhập mã bên dưới.");
         return;
       }
 
@@ -73,7 +73,9 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
         setCameraReady(true);
 
         if (!hasDetector || !window.BarcodeDetector) {
-          setError("Live scan needs Chrome on Android. You can still type the code.");
+          setError(
+            "Quét tự động cần Chrome trên Android. Bạn vẫn có thể nhập mã.",
+          );
           return;
         }
 
@@ -93,7 +95,7 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
               }
             }
           } catch {
-            // Keep scanning; transient detect failures are normal.
+            // Giữ vòng quét; lỗi tạm thời là bình thường.
           }
           rafRef.current = window.setTimeout(() => {
             void tick();
@@ -101,7 +103,7 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
         };
         void tick();
       } catch {
-        setError("Could not open the camera. Enter the product code instead.");
+        setError("Không mở được camera. Hãy nhập mã sản phẩm thay thế.");
       }
     }
 
@@ -121,12 +123,17 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
   if (!open) return null;
 
   return (
-    <div className="shelfcode-scanner" role="dialog" aria-modal="true" aria-label="Scan product">
+    <div
+      className="shelfcode-scanner"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quét sản phẩm"
+    >
       <div className="shelfcode-scanner-frame">
         <header className="shelfcode-scanner-head">
-          <p className="shelfcode-scanner-kicker">Scan barcode</p>
+          <p className="shelfcode-scanner-kicker">Quét mã vạch</p>
           <button type="button" className="shelfcode-ghost" onClick={onClose}>
-            Close
+            Đóng
           </button>
         </header>
 
@@ -140,14 +147,14 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
           />
           <div className="shelfcode-reticle" aria-hidden="true" />
           {!cameraReady ? (
-            <p className="shelfcode-viewfinder-hint">Opening camera…</p>
+            <p className="shelfcode-viewfinder-hint">Đang mở camera…</p>
           ) : null}
         </div>
 
         {error ? <p className="shelfcode-scan-error">{error}</p> : null}
         {!supported && !error ? (
           <p className="shelfcode-scan-error">
-            This browser cannot auto-read barcodes. Type the code below.
+            Trình duyệt này không đọc được mã vạch tự động. Hãy nhập mã bên dưới.
           </p>
         ) : null}
 
@@ -160,18 +167,18 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
             onScan(code);
           }}
         >
-          <label htmlFor="shelfcode-manual-code">Or enter name code</label>
+          <label htmlFor="shelfcode-manual-code">Hoặc nhập mã hàng</label>
           <div className="shelfcode-manual-row">
             <input
               id="shelfcode-manual-code"
               inputMode="numeric"
               autoComplete="off"
-              placeholder="e.g. 8934567890001"
+              placeholder="vd. 8934567890001"
               value={manual}
               onChange={(e) => setManual(e.target.value)}
             />
             <button type="submit" className="shelfcode-primary">
-              Use
+              Dùng
             </button>
           </div>
         </form>

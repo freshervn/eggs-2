@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Figtree, JetBrains_Mono, Syne } from "next/font/google";
+import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import {
   startTransition,
   useDeferredValue,
@@ -28,14 +28,14 @@ import {
 import Scanner from "./Scanner";
 import StoreMap from "./StoreMap";
 
-const display = Syne({
-  subsets: ["latin"],
+const display = Be_Vietnam_Pro({
+  subsets: ["vietnamese", "latin"],
   weight: ["600", "700", "800"],
   variable: "--font-sc-display",
 });
 
-const sans = Figtree({
-  subsets: ["latin"],
+const sans = Be_Vietnam_Pro({
+  subsets: ["vietnamese", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sc-sans",
 });
@@ -118,7 +118,7 @@ export default function ShelfcodeApp() {
       ({
         code,
         name: "",
-        category: "Uncategorized",
+        category: "Chưa phân loại",
       } satisfies Product);
 
     setActiveProduct(product);
@@ -127,7 +127,9 @@ export default function ShelfcodeApp() {
     setSelectedSlotId(
       state.placements.find((p) => p.code === code)?.slotId ?? null,
     );
-    setToast(existing ? `Found ${existing.name}` : "New code — add a name");
+    setToast(
+      existing ? `Đã tìm thấy ${existing.name}` : "Mã mới — hãy đặt tên hàng",
+    );
   }
 
   function handleSelectSlot(slot: FloorSlot) {
@@ -136,13 +138,18 @@ export default function ShelfcodeApp() {
     if (mode === "place" && activeProduct) {
       const named: Product = {
         ...activeProduct,
-        name: draftName.trim() || activeProduct.name || `Product ${activeProduct.code.slice(-4)}`,
+        name:
+          draftName.trim() ||
+          activeProduct.name ||
+          `Hàng ${activeProduct.code.slice(-4)}`,
       };
       let next = upsertProduct(state, named);
       next = placeProduct(next, named.code, slot.id);
       commit(next);
       setActiveProduct(named);
-      setToast(`Pinned ${named.name} → ${zoneById(slot.zoneId).name} · ${slot.label}`);
+      setToast(
+        `Đã gắn ${named.name} → ${zoneById(slot.zoneId).name} · ${slot.label}`,
+      );
     }
   }
 
@@ -150,17 +157,17 @@ export default function ShelfcodeApp() {
     if (!activeProduct) return;
     const named: Product = {
       ...activeProduct,
-      name: draftName.trim() || `Product ${activeProduct.code.slice(-4)}`,
+      name: draftName.trim() || `Hàng ${activeProduct.code.slice(-4)}`,
     };
     commit(upsertProduct(state, named));
     setActiveProduct(named);
-    setToast("Name code saved");
+    setToast("Đã lưu tên mã hàng");
   }
 
   function clearPlacement(code: string) {
     commit(removePlacement(state, code));
     if (activeProduct?.code === code) {
-      setToast("Removed from map");
+      setToast("Đã gỡ khỏi sơ đồ");
     }
   }
 
@@ -171,8 +178,8 @@ export default function ShelfcodeApp() {
     setSelectedSlotId(placed?.slotId ?? null);
     setToast(
       placed
-        ? `${product.name} is on the map`
-        : `${product.name} is not placed yet`,
+        ? `${product.name} đang trên sơ đồ`
+        : `${product.name} chưa được gắn kệ`,
     );
   }
 
@@ -186,12 +193,14 @@ export default function ShelfcodeApp() {
         </Link>
         <div className="shelfcode-brand-block">
           <p className="shelfcode-brand">Shelfcode</p>
-          <p className="shelfcode-tagline">Scan · name the code · pin the floor</p>
+          <p className="shelfcode-tagline">
+            Quét · đặt tên mã hàng · gắn lên sơ đồ
+          </p>
         </div>
       </header>
 
       <main className="shelfcode-main">
-        <section className="shelfcode-map-stage" aria-label="Floor map">
+        <section className="shelfcode-map-stage" aria-label="Sơ đồ mặt bằng">
           <StoreMap
             placements={state.placements}
             catalog={state.catalog}
@@ -202,13 +211,13 @@ export default function ShelfcodeApp() {
           />
         </section>
 
-        <section className="shelfcode-dock" aria-label="Employee tools">
-          <div className="shelfcode-modes" role="tablist" aria-label="Mode">
+        <section className="shelfcode-dock" aria-label="Công cụ nhân viên">
+          <div className="shelfcode-modes" role="tablist" aria-label="Chế độ">
             {(
               [
-                ["browse", "Map"],
-                ["place", "Place"],
-                ["find", "Find"],
+                ["browse", "Sơ đồ"],
+                ["place", "Gắn kệ"],
+                ["find", "Tìm"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -229,12 +238,12 @@ export default function ShelfcodeApp() {
 
           {mode === "find" ? (
             <div className="shelfcode-find">
-              <label htmlFor="shelfcode-find">Search name or code</label>
+              <label htmlFor="shelfcode-find">Tìm theo tên hoặc mã</label>
               <input
                 id="shelfcode-find"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Coca, milk, 0001…"
+                placeholder="Coca, sữa, 0001…"
                 autoComplete="off"
               />
               {findResults.length > 0 ? (
@@ -258,7 +267,7 @@ export default function ShelfcodeApp() {
                             <span>
                               {slot
                                 ? `${zoneById(slot.zoneId).short} · ${slot.label}`
-                                : "Not placed"}
+                                : "Chưa gắn"}
                             </span>
                           </span>
                         </button>
@@ -273,34 +282,34 @@ export default function ShelfcodeApp() {
           {mode === "place" && activeProduct ? (
             <div className="shelfcode-product">
               <div className="shelfcode-product-head">
-                <p className="shelfcode-product-kicker">Active name code</p>
+                <p className="shelfcode-product-kicker">Mã hàng đang chọn</p>
                 <button
                   type="button"
                   className="shelfcode-ghost"
                   onClick={() => setScannerOpen(true)}
                 >
-                  Scan another
+                  Quét mã khác
                 </button>
               </div>
               <p className="shelfcode-active-name">
-                {draftName.trim() || "Unnamed product"}
+                {draftName.trim() || "Chưa đặt tên"}
               </p>
               <p className="shelfcode-code shelfcode-code-lg">{activeProduct.code}</p>
-              <label htmlFor="shelfcode-name">Edit name</label>
+              <label htmlFor="shelfcode-name">Sửa tên hàng</label>
               <div className="shelfcode-name-row">
                 <input
                   id="shelfcode-name"
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
-                  placeholder="Type the shelf name"
+                  placeholder="Nhập tên trên kệ"
                 />
                 <button type="button" className="shelfcode-primary" onClick={saveName}>
-                  Save
+                  Lưu
                 </button>
               </div>
               <p className="shelfcode-hint">
-                Tap a bay on the map to pin this product. Pins show the name and
-                last four of the code.
+                Chạm một ô trên sơ đồ để gắn sản phẩm. Ghim hiện tên và 4 số cuối
+                của mã.
               </p>
             </div>
           ) : null}
@@ -311,7 +320,7 @@ export default function ShelfcodeApp() {
                 {zoneById(selectedSlot.zoneId).name} · {selectedSlot.label}
               </p>
               {slotPlacements.length === 0 ? (
-                <p className="shelfcode-hint">Nothing placed here yet.</p>
+                <p className="shelfcode-hint">Ô này chưa có hàng.</p>
               ) : (
                 <ul className="shelfcode-results">
                   {slotPlacements.map((row) => (
@@ -325,7 +334,7 @@ export default function ShelfcodeApp() {
                           }}
                         >
                           <span className="shelfcode-result-name">
-                            {row.product?.name ?? "Unknown"}
+                            {row.product?.name ?? "Không rõ"}
                           </span>
                           <span className="shelfcode-code">{row.code}</span>
                         </button>
@@ -334,7 +343,7 @@ export default function ShelfcodeApp() {
                           className="shelfcode-ghost"
                           onClick={() => clearPlacement(row.code)}
                         >
-                          Remove
+                          Gỡ
                         </button>
                       </div>
                     </li>
@@ -350,7 +359,7 @@ export default function ShelfcodeApp() {
               className="shelfcode-scan-cta"
               onClick={() => setScannerOpen(true)}
             >
-              Scan product
+              Quét sản phẩm
             </button>
           </div>
         </section>

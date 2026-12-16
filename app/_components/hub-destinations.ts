@@ -33,7 +33,7 @@ const hubDestinations: HubLink[] = [
   {
     href: "/shelfcode",
     label: "Shelfcode",
-    description: "Scan products · name codes · pin the store map",
+    description: "Quét hàng · đặt tên mã · gắn lên sơ đồ kệ",
     accentClass: "border-l-emerald-700",
   },
   {

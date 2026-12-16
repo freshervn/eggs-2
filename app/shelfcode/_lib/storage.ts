@@ -11,7 +11,7 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v1";
+export const STORAGE_KEY = "shelfcode.v2";
 
 export function defaultState(): ShelfcodeState {
   return {
