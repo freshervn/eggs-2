@@ -12,6 +12,8 @@
     "@dataconnect/generated": "link:src/dataconnect-generated",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.21.3",
     "axios": "^1.13.2",
     "bcryptjs": "^3.0.3",
     "classnames": "^2.5.1",

@@ -16,6 +16,8 @@ type BarcodeDetectorCtor = new (options?: {
   formats?: string[];
 }) => BarcodeDetectorLike;
 
+type ScannerControls = { stop: () => void };
+
 declare global {
   interface Window {
     BarcodeDetector?: BarcodeDetectorCtor;
@@ -26,10 +28,11 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
+  const zxingControlsRef = useRef<ScannerControls | null>(null);
   const [manual, setManual] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
-  const [supported, setSupported] = useState(true);
+  const [hint, setHint] = useState<string | null>(null);
 
   const emitScan = useEffectEvent((code: string) => {
     onScan(code);
@@ -40,13 +43,63 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
 
     let cancelled = false;
     setError(null);
+    setHint(null);
     setCameraReady(false);
     setManual("");
 
-    async function start() {
-      const hasDetector = typeof window.BarcodeDetector === "function";
-      setSupported(hasDetector);
+    async function startNativeDetector(video: HTMLVideoElement) {
+      if (!window.BarcodeDetector) return false;
+      const detector = new window.BarcodeDetector({
+        formats: ["ean_13", "ean_8", "code_128", "qr_code", "upc_a", "upc_e"],
+      });
 
+      const tick = async () => {
+        if (cancelled || !videoRef.current) return;
+        try {
+          if (video.readyState >= 2) {
+            const codes = await detector.detect(video);
+            const value = codes[0]?.rawValue?.trim();
+            if (value) {
+              emitScan(value);
+              return;
+            }
+          }
+        } catch {
+          // Giữ vòng quét; lỗi tạm thời là bình thường.
+        }
+        rafRef.current = window.setTimeout(() => {
+          void tick();
+        }, 180) as unknown as number;
+      };
+      void tick();
+      return true;
+    }
+
+    async function startZxing(stream: MediaStream, video: HTMLVideoElement) {
+      const { BrowserMultiFormatReader } = await import("@zxing/browser");
+      const reader = new BrowserMultiFormatReader(undefined, {
+        delayBetweenScanAttempts: 120,
+        delayBetweenScanSuccess: 800,
+      });
+
+      const controls = await reader.decodeFromStream(
+        stream,
+        video,
+        (result) => {
+          if (cancelled || !result) return;
+          const value = result.getText()?.trim();
+          if (!value) return;
+          cancelled = true;
+          controls.stop();
+          zxingControlsRef.current = null;
+          emitScan(value);
+        },
+      );
+      zxingControlsRef.current = controls;
+      setHint("Đưa mã vạch vào khung — đang quét…");
+    }
+
+    async function start() {
       if (!navigator.mediaDevices?.getUserMedia) {
         setError("Máy này không mở được camera. Hãy nhập mã bên dưới.");
         return;
@@ -69,41 +122,27 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
         const video = videoRef.current;
         if (!video) return;
         video.srcObject = stream;
+        video.setAttribute("playsinline", "true");
+        video.setAttribute("webkit-playsinline", "true");
         await video.play();
+        if (cancelled) return;
         setCameraReady(true);
 
-        if (!hasDetector || !window.BarcodeDetector) {
-          setError(
-            "Quét tự động cần Chrome trên Android. Bạn vẫn có thể nhập mã.",
-          );
+        const usedNative = await startNativeDetector(video);
+        if (cancelled) return;
+        if (usedNative) {
+          setHint("Đưa mã vạch vào khung — đang quét…");
           return;
         }
 
-        const detector = new window.BarcodeDetector({
-          formats: ["ean_13", "ean_8", "code_128", "qr_code", "upc_a", "upc_e"],
-        });
-
-        const tick = async () => {
-          if (cancelled || !videoRef.current) return;
-          try {
-            if (videoRef.current.readyState >= 2) {
-              const codes = await detector.detect(videoRef.current);
-              const value = codes[0]?.rawValue?.trim();
-              if (value) {
-                emitScan(value);
-                return;
-              }
-            }
-          } catch {
-            // Giữ vòng quét; lỗi tạm thời là bình thường.
-          }
-          rafRef.current = window.setTimeout(() => {
-            void tick();
-          }, 180) as unknown as number;
-        };
-        void tick();
-      } catch {
-        setError("Không mở được camera. Hãy nhập mã sản phẩm thay thế.");
+        // Safari / iOS và nhiều trình duyệt khác: dùng ZXing.
+        await startZxing(stream, video);
+      } catch (err) {
+        const message =
+          err instanceof Error && /NotAllowed|Permission/i.test(err.message)
+            ? "Chưa được cấp quyền camera. Hãy cho phép camera rồi thử lại, hoặc nhập mã."
+            : "Không mở được camera. Hãy nhập mã sản phẩm thay thế.";
+        setError(message);
       }
     }
 
@@ -115,6 +154,8 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
         window.clearTimeout(rafRef.current);
         rafRef.current = null;
       }
+      zxingControlsRef.current?.stop();
+      zxingControlsRef.current = null;
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     };
@@ -151,12 +192,8 @@ export default function Scanner({ open, onClose, onScan }: ScannerProps) {
           ) : null}
         </div>
 
+        {hint && !error ? <p className="shelfcode-scan-hint">{hint}</p> : null}
         {error ? <p className="shelfcode-scan-error">{error}</p> : null}
-        {!supported && !error ? (
-          <p className="shelfcode-scan-error">
-            Trình duyệt này không đọc được mã vạch tự động. Hãy nhập mã bên dưới.
-          </p>
-        ) : null}
 
         <form
           className="shelfcode-manual"
