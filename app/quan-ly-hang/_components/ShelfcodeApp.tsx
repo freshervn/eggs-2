@@ -1015,10 +1015,16 @@ export default function ShelfcodeApp() {
         }
 
         .shelfcode-viewfinder-hint,
-        .shelfcode-scan-error {
+        .shelfcode-scan-error,
+        .shelfcode-scan-hint {
           margin: 0;
           font-size: 0.85rem;
           color: var(--sc-muted);
+        }
+
+        .shelfcode-scan-hint {
+          color: var(--sc-accent);
+          font-weight: 600;
         }
 
         .shelfcode-viewfinder-hint {
