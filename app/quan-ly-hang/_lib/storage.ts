@@ -20,8 +20,8 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v5";
-const LEGACY_KEYS = ["shelfcode.v4", "shelfcode.v3", "shelfcode.v2"];
+export const STORAGE_KEY = "shelfcode.v6";
+const LEGACY_KEYS = ["shelfcode.v5", "shelfcode.v4", "shelfcode.v3", "shelfcode.v2"];
 
 export function defaultState(): ShelfcodeState {
   return {
@@ -32,49 +32,49 @@ export function defaultState(): ShelfcodeState {
       {
         code: "8934567890701",
         floorId: "cua-hang",
-        slotId: "produce-1",
+        slotId: "ch-tuoi-2",
         placedAt: Date.now() - 86_400_000,
       },
       {
         code: "8934567890001",
         floorId: "cua-hang",
-        slotId: "dairy-1",
+        slotId: "ch-bh-l5",
         placedAt: Date.now() - 50_000_000,
       },
       {
         code: "8934567890301",
         floorId: "cua-hang",
-        slotId: "aisle-b-1",
+        slotId: "ch-bh-r2",
         placedAt: Date.now() - 20_000_000,
       },
       {
         code: "8934567890602",
         floorId: "cua-hang",
-        slotId: "aisle-c-2",
+        slotId: "ch-bh-l3",
         placedAt: Date.now() - 10_000_000,
       },
       {
         code: "8934567890401",
         floorId: "cua-hang",
-        slotId: "aisle-d-1",
+        slotId: "ch-home-1",
         placedAt: Date.now() - 5_000_000,
       },
       {
         code: "8934567890201",
         floorId: "kho",
-        slotId: "kho-mi-an-lien",
+        slotId: "kho-thit",
         placedAt: Date.now() - 4_000_000,
       },
       {
         code: "8934567890303",
         floorId: "kho",
-        slotId: "kho-tang-luc",
+        slotId: "kho-hai-san",
         placedAt: Date.now() - 3_500_000,
       },
       {
         code: "8934567890402",
         floorId: "kho",
-        slotId: "kho-nuoc-xa",
+        slotId: "kho-gao",
         placedAt: Date.now() - 3_000_000,
       },
       {
@@ -142,29 +142,19 @@ export function readState(): ShelfcodeState {
     for (const key of LEGACY_KEYS) {
       const legacy = window.localStorage.getItem(key);
       if (!legacy) continue;
-      // v3 đã có multi-floor: giữ catalog/placements cửa hàng, gắn layout Kho+Sân mới.
+      // Layout HYPER mới: giữ catalog, gắn lại toàn bộ mặt sàn mặc định.
       try {
         const parsed = JSON.parse(legacy) as Partial<ShelfcodeState>;
         if (Array.isArray(parsed.floors) && parsed.floors.length > 0) {
           const base = defaultState();
-          const savedStore = parsed.floors.find((f) => f.id === "cua-hang");
-          const floors = structuredClone(DEFAULT_FLOORS).map((floor) =>
-            floor.id === "cua-hang" && savedStore ? savedStore : floor,
-          );
-          const storePlacements = Array.isArray(parsed.placements)
-            ? parsed.placements.filter((p) => p.floorId === "cua-hang")
-            : [];
           const next: ShelfcodeState = {
             catalog:
               Array.isArray(parsed.catalog) && parsed.catalog.length > 0
                 ? parsed.catalog
                 : base.catalog,
-            floors,
+            floors: structuredClone(DEFAULT_FLOORS),
             activeFloorId: STORE_FLOOR.id,
-            placements: [
-              ...storePlacements,
-              ...base.placements.filter((p) => p.floorId !== "cua-hang"),
-            ],
+            placements: base.placements,
           };
           writeState(next);
           return next;
