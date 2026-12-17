@@ -20,8 +20,14 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v6";
-const LEGACY_KEYS = ["shelfcode.v5", "shelfcode.v4", "shelfcode.v3", "shelfcode.v2"];
+export const STORAGE_KEY = "shelfcode.v7";
+const LEGACY_KEYS = [
+  "shelfcode.v6",
+  "shelfcode.v5",
+  "shelfcode.v4",
+  "shelfcode.v3",
+  "shelfcode.v2",
+];
 
 export function defaultState(): ShelfcodeState {
   return {
@@ -32,13 +38,13 @@ export function defaultState(): ShelfcodeState {
       {
         code: "8934567890701",
         floorId: "cua-hang",
-        slotId: "ch-tuoi-2",
+        slotId: "ch-trai-tn",
         placedAt: Date.now() - 86_400_000,
       },
       {
         code: "8934567890001",
         floorId: "cua-hang",
-        slotId: "ch-bh-l5",
+        slotId: "ch-bh-l4",
         placedAt: Date.now() - 50_000_000,
       },
       {
@@ -62,19 +68,19 @@ export function defaultState(): ShelfcodeState {
       {
         code: "8934567890201",
         floorId: "kho",
-        slotId: "kho-thit",
+        slotId: "kho-rack-b1",
         placedAt: Date.now() - 4_000_000,
       },
       {
         code: "8934567890303",
         floorId: "kho",
-        slotId: "kho-hai-san",
+        slotId: "kho-dock",
         placedAt: Date.now() - 3_500_000,
       },
       {
         code: "8934567890402",
         floorId: "kho",
-        slotId: "kho-gao",
+        slotId: "kho-rack-d1",
         placedAt: Date.now() - 3_000_000,
       },
       {
