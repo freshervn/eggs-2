@@ -31,6 +31,12 @@ const hubDestinations: HubLink[] = [
     accentClass: "border-l-amber-500",
   },
   {
+    href: "/store-layout",
+    label: "Sơ đồ cửa hàng",
+    description: "Đặt tên cho từng khu vực trong cửa hàng",
+    accentClass: "border-l-orange-500",
+  },
+  {
     href: "/quan-ly-hang",
     label: "Quản lý hàng",
     description: "Quét hàng · đặt tên mã · gắn lên sơ đồ kệ",
