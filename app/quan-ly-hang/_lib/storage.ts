@@ -20,8 +20,8 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v3";
-const LEGACY_KEY = "shelfcode.v2";
+export const STORAGE_KEY = "shelfcode.v4";
+const LEGACY_KEYS = ["shelfcode.v3", "shelfcode.v2"];
 
 export function defaultState(): ShelfcodeState {
   return {
@@ -62,14 +62,26 @@ export function defaultState(): ShelfcodeState {
       {
         code: "8934567890201",
         floorId: "kho",
-        slotId: "rack-a-1",
+        slotId: "kho-mi-an-lien",
         placedAt: Date.now() - 4_000_000,
       },
       {
-        code: "8934567890801",
+        code: "8934567890303",
         floorId: "kho",
-        slotId: "cold-1",
+        slotId: "kho-tang-luc",
+        placedAt: Date.now() - 3_500_000,
+      },
+      {
+        code: "8934567890402",
+        floorId: "kho",
+        slotId: "kho-nuoc-xa",
         placedAt: Date.now() - 3_000_000,
+      },
+      {
+        code: "8934567890202",
+        floorId: "san",
+        slotId: "san-ctn-1",
+        placedAt: Date.now() - 2_000_000,
       },
     ],
   };
@@ -127,8 +139,35 @@ export function readState(): ShelfcodeState {
       };
     }
 
-    const legacy = window.localStorage.getItem(LEGACY_KEY);
-    if (legacy) {
+    for (const key of LEGACY_KEYS) {
+      const legacy = window.localStorage.getItem(key);
+      if (!legacy) continue;
+      // v3 đã có multi-floor: giữ catalog/placements cửa hàng, gắn layout Kho+Sân mới.
+      try {
+        const parsed = JSON.parse(legacy) as Partial<ShelfcodeState>;
+        if (Array.isArray(parsed.floors) && parsed.floors.length > 0) {
+          const base = defaultState();
+          const storePlacements = Array.isArray(parsed.placements)
+            ? parsed.placements.filter((p) => p.floorId === "cua-hang")
+            : [];
+          const next: ShelfcodeState = {
+            catalog:
+              Array.isArray(parsed.catalog) && parsed.catalog.length > 0
+                ? parsed.catalog
+                : base.catalog,
+            floors: structuredClone(DEFAULT_FLOORS),
+            activeFloorId: STORE_FLOOR.id,
+            placements: [
+              ...storePlacements,
+              ...base.placements.filter((p) => p.floorId !== "cua-hang"),
+            ],
+          };
+          writeState(next);
+          return next;
+        }
+      } catch {
+        // fall through
+      }
       const migrated = migrateLegacy(legacy);
       if (migrated) {
         writeState(migrated);
@@ -244,8 +283,8 @@ export function resizeFloor(
   cols: number,
   rows: number,
 ): ShelfcodeState {
-  const nextCols = Math.min(12, Math.max(4, cols));
-  const nextRows = Math.min(10, Math.max(3, rows));
+  const nextCols = Math.min(14, Math.max(4, cols));
+  const nextRows = Math.min(12, Math.max(3, rows));
   const floor = state.floors.find((f) => f.id === floorId);
   if (!floor) return state;
   const slots = floor.slots.filter(

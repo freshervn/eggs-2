@@ -550,7 +550,7 @@ export default function ShelfcodeApp() {
 
         .shelfcode-floors {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 0.4rem;
           animation: shelfcode-rise 0.75s 0.04s ease both;
         }
@@ -595,7 +595,7 @@ export default function ShelfcodeApp() {
         .shelfcode-grid {
           display: grid;
           gap: 0.35rem;
-          min-height: min(52dvh, 28rem);
+          min-height: min(56dvh, 32rem);
         }
 
         .shelfcode-slot {
