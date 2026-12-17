@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   FormEvent,
+  PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -60,18 +61,20 @@ const createId = () => {
   return `part_${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
 };
 
-// Seeded from the uploaded store floor plan.
+// Seeded from the uploaded store floor plan. IDs are deterministic so the
+// server and client render identical markup (no hydration mismatch); only
+// user-added parts use random ids.
 const defaultLayout = (): LayoutPart[] => [
-  { id: createId(), name: "Thực phẩm tươi", area: "347 m²", color: PALETTE[0], size: "large" },
-  { id: createId(), name: "Hyper", area: "3322 m²", color: PALETTE[1], size: "xlarge" },
-  { id: createId(), name: "Deli Sale", area: "108 m²", color: PALETTE[2], size: "small" },
-  { id: createId(), name: "Seating", area: "268 m²", color: PALETTE[3], size: "medium" },
-  { id: createId(), name: "Telesale", area: "54 m²", color: PALETTE[4], size: "small" },
-  { id: createId(), name: "Total Promo", area: "184 m²", color: PALETTE[5], size: "medium" },
-  { id: createId(), name: "HBA", area: "194 m²", color: PALETTE[6], size: "medium" },
-  { id: createId(), name: "Home Line", area: "351 m²", color: PALETTE[7], size: "large" },
-  { id: createId(), name: "Hard Line", area: "129 m²", color: PALETTE[8], size: "small" },
-  { id: createId(), name: "Soft Line", area: "210 m²", color: PALETTE[9], size: "medium" },
+  { id: "seed-thuc-pham-tuoi", name: "Thực phẩm tươi", area: "347 m²", color: PALETTE[0], size: "large" },
+  { id: "seed-hyper", name: "Hyper", area: "3322 m²", color: PALETTE[1], size: "xlarge" },
+  { id: "seed-deli-sale", name: "Deli Sale", area: "108 m²", color: PALETTE[2], size: "small" },
+  { id: "seed-seating", name: "Seating", area: "268 m²", color: PALETTE[3], size: "medium" },
+  { id: "seed-telesale", name: "Telesale", area: "54 m²", color: PALETTE[4], size: "small" },
+  { id: "seed-total-promo", name: "Total Promo", area: "184 m²", color: PALETTE[5], size: "medium" },
+  { id: "seed-hba", name: "HBA", area: "194 m²", color: PALETTE[6], size: "medium" },
+  { id: "seed-home-line", name: "Home Line", area: "351 m²", color: PALETTE[7], size: "large" },
+  { id: "seed-hard-line", name: "Hard Line", area: "129 m²", color: PALETTE[8], size: "small" },
+  { id: "seed-soft-line", name: "Soft Line", area: "210 m²", color: PALETTE[9], size: "medium" },
 ];
 
 function sanitizeParts(value: unknown): LayoutPart[] | null {
@@ -143,7 +146,12 @@ const getSnapshot = (): LayoutPart[] => {
   return cachedParts;
 };
 
-const getServerSnapshot = (): LayoutPart[] => getDefaults();
+// Stable sentinel for SSR and the first client (hydration) render. Keeping the
+// same reference lets the component show a neutral skeleton on both, so there's
+// no hydration mismatch and no flash of the default order before a returning
+// user's saved layout loads from localStorage.
+const SERVER_SNAPSHOT: LayoutPart[] = [];
+const getServerSnapshot = (): LayoutPart[] => SERVER_SNAPSHOT;
 
 const subscribe = (cb: () => void) => {
   subscribers.add(cb);
@@ -165,8 +173,24 @@ const writeLayout = (parts: LayoutPart[]) => {
   subscribers.forEach((cb) => cb());
 };
 
+function GripIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+      <circle cx="7" cy="5" r="1.4" />
+      <circle cx="13" cy="5" r="1.4" />
+      <circle cx="7" cy="10" r="1.4" />
+      <circle cx="13" cy="10" r="1.4" />
+      <circle cx="7" cy="15" r="1.4" />
+      <circle cx="13" cy="15" r="1.4" />
+    </svg>
+  );
+}
+
 export default function StoreLayoutPage() {
   const parts = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  // True on the server render and the first client (hydration) render, before
+  // localStorage is read.
+  const hydrating = parts === SERVER_SNAPSHOT;
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
@@ -243,6 +267,58 @@ export default function StoreLayoutPage() {
     setEditingId(null);
   };
 
+  // --- drag-to-reorder (pointer-based, works with mouse and touch) ----------
+  // The dragged block stays in place during the drag so its pointer capture
+  // isn't lost (reordering the DOM node mid-drag drops capture); we only
+  // highlight the drop target and reorder once on release.
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const displayParts = parts;
+
+  const startDrag = (e: ReactPointerEvent, id: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    setDraggingId(id);
+    setOverId(null);
+  };
+
+  const moveDrag = (e: ReactPointerEvent) => {
+    if (!draggingId) return;
+    const target = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest("[data-part-id]");
+    const id = target?.getAttribute("data-part-id") ?? null;
+    setOverId(id && id !== draggingId ? id : null);
+  };
+
+  const endDrag = (e: ReactPointerEvent) => {
+    if (!draggingId) return;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    if (overId && overId !== draggingId) {
+      const from = parts.findIndex((p) => p.id === draggingId);
+      if (from !== -1) {
+        const next = [...parts];
+        const [moved] = next.splice(from, 1);
+        const insertAt = next.findIndex((p) => p.id === overId);
+        if (insertAt !== -1) {
+          next.splice(insertAt, 0, moved);
+          writeLayout(next);
+        }
+      }
+    }
+    setDraggingId(null);
+    setOverId(null);
+  };
+
   return (
     <div className="min-h-dvh bg-gradient-to-b from-slate-100 to-slate-200/70 px-4 py-6">
       <div className="mx-auto w-full max-w-3xl">
@@ -267,22 +343,62 @@ export default function StoreLayoutPage() {
             Sơ đồ cửa hàng
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Nhấn vào một khu vực để đặt tên · thêm hoặc xoá khu vực tuỳ ý
+            Nhấn vào một khu vực để đặt tên · kéo biểu tượng ⠿ để sắp xếp · thêm
+            hoặc xoá tuỳ ý
           </p>
         </header>
 
+        {hydrating ? (
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="min-h-[6rem] animate-pulse rounded-2xl bg-slate-200/70"
+              />
+            ))}
+          </div>
+        ) : (
+          <>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {parts.map((part) => {
+          {displayParts.map((part) => {
             const style = SIZE_STYLES[part.size];
+            const dragging = draggingId === part.id;
+            const isOver = overId === part.id;
             return (
-              <button
+              <div
                 key={part.id}
-                type="button"
+                data-part-id={part.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => openEditor(part)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openEditor(part);
+                  }
+                }}
                 style={{ backgroundColor: part.color }}
-                className={`${style.span} ${style.minH} flex flex-col items-center justify-center rounded-2xl border border-black/5 p-3 text-center shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500`}
+                className={`${style.span} ${style.minH} relative flex cursor-pointer select-none flex-col items-center justify-center rounded-2xl border border-black/5 p-3 text-center shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 ${
+                  dragging ? "scale-[0.97] opacity-50" : ""
+                } ${
+                  isOver
+                    ? "ring-2 ring-sky-500 ring-offset-2 ring-offset-slate-100"
+                    : ""
+                }`}
               >
-                <span className="text-sm font-semibold leading-tight text-slate-900">
+                <span
+                  onPointerDown={(e) => startDrag(e, part.id)}
+                  onPointerMove={moveDrag}
+                  onPointerUp={endDrag}
+                  onClick={(e) => e.stopPropagation()}
+                  style={{ touchAction: "none" }}
+                  className="absolute right-1 top-1 cursor-grab rounded-md p-1 text-slate-600/70 hover:bg-black/5 active:cursor-grabbing"
+                  title="Kéo để sắp xếp"
+                  aria-label="Kéo để sắp xếp"
+                >
+                  <GripIcon />
+                </span>
+                <span className="px-2 text-sm font-semibold leading-tight text-slate-900">
                   {part.name}
                 </span>
                 {part.area && (
@@ -290,7 +406,7 @@ export default function StoreLayoutPage() {
                     {part.area}
                   </span>
                 )}
-              </button>
+              </div>
             );
           })}
         </div>
@@ -308,6 +424,8 @@ export default function StoreLayoutPage() {
         >
           ＋ Thêm khu vực
         </button>
+          </>
+        )}
       </div>
 
       <Modal isOpen={editingPart !== null} onRequestClose={closeEditor}>
