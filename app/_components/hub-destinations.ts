@@ -31,8 +31,8 @@ const hubDestinations: HubLink[] = [
     accentClass: "border-l-amber-500",
   },
   {
-    href: "/shelfcode",
-    label: "Shelfcode",
+    href: "/quan-ly-hang",
+    label: "Quản lý hàng",
     description: "Quét hàng · đặt tên mã · gắn lên sơ đồ kệ",
     accentClass: "border-l-emerald-700",
   },
