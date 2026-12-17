@@ -20,8 +20,9 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v8";
+export const STORAGE_KEY = "shelfcode.v9";
 const LEGACY_KEYS = [
+  "shelfcode.v8",
   "shelfcode.v7",
   "shelfcode.v6",
   "shelfcode.v5",
@@ -81,7 +82,7 @@ export function defaultState(): ShelfcodeState {
       {
         code: "8934567890402",
         floorId: "kho",
-        slotId: "kho-rack-d1",
+        slotId: "kho-rack-e1",
         placedAt: Date.now() - 3_000_000,
       },
       {

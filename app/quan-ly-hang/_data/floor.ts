@@ -221,53 +221,78 @@ export const STORE_FLOOR: FloorPlan = {
 };
 
 /**
- * Kho — chỉ bãi xuất nhập + delivery dock + STORAGE kệ (không gồm LABO cửa hàng).
+ * Kho — đúng 2 bản vẽ:
+ * bãi xuất nhập ø16m + delivery dock + goods lift +
+ * STORAGE 492m² kệ nâu A–E (lối 2860 / 3600) + dải kỹ thuật.
  */
 export const WAREHOUSE_FLOOR: FloorPlan = {
   id: "kho",
   name: "Kho",
-  cols: 16,
-  rows: 12,
+  cols: 18,
+  rows: 14,
   slots: [
-    { id: "kho-loading", zoneId: "loading", label: "Bãi xuất nhập ø16m", col: 0, row: 0, w: 3, h: 4 },
-    { id: "kho-truck-1", zoneId: "loading", label: "Xe 1", col: 0, row: 4, w: 3, h: 1 },
-    { id: "kho-truck-2", zoneId: "loading", label: "Xe 2", col: 0, row: 5, w: 3, h: 1 },
+    // —— Trái: bãi xuất nhập ——
+    { id: "kho-loading", zoneId: "loading", label: "Bãi xuất nhập ø16m", col: 0, row: 0, w: 3, h: 5 },
+    { id: "kho-truck-1", zoneId: "loading", label: "Xe 1", col: 0, row: 5, w: 3, h: 1 },
+    { id: "kho-truck-2", zoneId: "loading", label: "Xe 2", col: 0, row: 6, w: 3, h: 1 },
 
+    // —— Dock + phụ trợ ——
     { id: "kho-buffer", zoneId: "service", label: "Phòng đệm 4.4m²", col: 3, row: 0, w: 2, h: 1 },
-    { id: "kho-waste-dry", zoneId: "waste", label: "Rác khô / độc hại", col: 5, row: 0, w: 2, h: 1 },
+    { id: "kho-waste-dry", zoneId: "waste", label: "Rác khô / độc hại 6.1m²", col: 5, row: 0, w: 2, h: 1 },
     { id: "kho-lift", zoneId: "lift", label: "Goods lift 27m²", col: 7, row: 0, w: 3, h: 2 },
-    { id: "kho-stair", zoneId: "service", label: "Cầu thang DP150", col: 14, row: 0, w: 2, h: 1 },
+    { id: "kho-stair", zoneId: "service", label: "Cầu thang DP150", col: 16, row: 0, w: 2, h: 1 },
 
     { id: "kho-dock", zoneId: "dock", label: "Delivery dock 104m²", col: 3, row: 1, w: 4, h: 4 },
     { id: "kho-receive", zoneId: "receiving", label: "Receiving 6m²", col: 7, row: 2, w: 2, h: 1 },
     { id: "kho-waste-pf", zoneId: "waste", label: "Rác thực phẩm 7m²", col: 7, row: 3, w: 2, h: 1 },
     { id: "kho-basket", zoneId: "service", label: "Cleaning basket 8m²", col: 7, row: 4, w: 2, h: 1 },
-    { id: "kho-wc", zoneId: "service", label: "WC / Janitor", col: 3, row: 5, w: 2, h: 1 },
-    { id: "kho-janitor", zoneId: "service", label: "Sink / shower", col: 5, row: 5, w: 2, h: 1 },
 
-    { id: "kho-storage-label", zoneId: "rack", label: "STORAGE 492m²", col: 10, row: 0, w: 4, h: 1 },
-    { id: "kho-carton", zoneId: "carton", label: "Carton 16m²", col: 14, row: 1, w: 1, h: 2 },
+    { id: "kho-wc", zoneId: "service", label: "Female / WC", col: 3, row: 5, w: 2, h: 1 },
+    { id: "kho-janitor", zoneId: "service", label: "Janitor", col: 5, row: 5, w: 2, h: 1 },
+    { id: "kho-sink", zoneId: "service", label: "Sink", col: 3, row: 6, w: 2, h: 1 },
+    { id: "kho-shower", zoneId: "service", label: "Shower", col: 5, row: 6, w: 2, h: 1 },
 
-    { id: "kho-rack-a1", zoneId: "rack", label: "Kệ A1", col: 10, row: 1, w: 1, h: 3 },
-    { id: "kho-rack-a2", zoneId: "rack", label: "Kệ A2", col: 10, row: 5, w: 1, h: 2 },
-    { id: "kho-rack-a3", zoneId: "rack", label: "Kệ A3", col: 10, row: 8, w: 1, h: 3 },
+    // —— Dải kỹ thuật sát kệ (trái storage) ——
+    { id: "kho-pf", zoneId: "service", label: "PF", col: 9, row: 2, w: 1, h: 1 },
+    { id: "kho-fhc", zoneId: "waste", label: "FHC", col: 9, row: 3, w: 1, h: 1 },
+    { id: "kho-svc-basket", zoneId: "service", label: "Basket", col: 9, row: 4, w: 1, h: 1 },
+    { id: "kho-svc-janitor", zoneId: "service", label: "Janitor", col: 9, row: 5, w: 1, h: 1 },
+    { id: "kho-svc-sink", zoneId: "service", label: "Sink", col: 9, row: 6, w: 1, h: 1 },
+    { id: "kho-svc-shower", zoneId: "service", label: "Shower", col: 9, row: 7, w: 1, h: 1 },
+    { id: "kho-manager", zoneId: "service", label: "Manager", col: 9, row: 8, w: 1, h: 1 },
+    { id: "kho-electric", zoneId: "service", label: "Hyper electric 17m²", col: 9, row: 9, w: 1, h: 4 },
 
-    { id: "kho-rack-b1", zoneId: "rack", label: "Kệ B1", col: 12, row: 1, w: 1, h: 3 },
-    { id: "kho-rack-b2", zoneId: "rack", label: "Kệ B2", col: 12, row: 5, w: 1, h: 2 },
-    { id: "kho-cot-1", zoneId: "pillar", label: "Cột", col: 12, row: 7, w: 1, h: 1 },
-    { id: "kho-rack-b3", zoneId: "rack", label: "Kệ B3", col: 12, row: 8, w: 1, h: 3 },
+    // —— STORAGE 492m² · cột kệ nâu A–E ——
+    { id: "kho-storage-label", zoneId: "rack", label: "STORAGE 492m²", col: 10, row: 0, w: 6, h: 1 },
+    { id: "kho-carton", zoneId: "carton", label: "Carton 16m²", col: 16, row: 1, w: 2, h: 2 },
 
-    { id: "kho-rack-c1", zoneId: "rack", label: "Kệ C1 · đôi", col: 13, row: 1, w: 1, h: 3 },
-    { id: "kho-rack-c2", zoneId: "rack", label: "Kệ C2 · đôi", col: 13, row: 5, w: 1, h: 2 },
-    { id: "kho-cot-2", zoneId: "pillar", label: "Cột", col: 13, row: 7, w: 1, h: 1 },
-    { id: "kho-rack-c3", zoneId: "rack", label: "Kệ C3 · đôi", col: 13, row: 8, w: 1, h: 3 },
+    // Cột A (gần kỹ thuật): 3 + 2 + 4
+    { id: "kho-rack-a1", zoneId: "rack", label: "Kệ A1", col: 10, row: 2, w: 1, h: 3 },
+    { id: "kho-rack-a2", zoneId: "rack", label: "Kệ A2", col: 10, row: 6, w: 1, h: 2 },
+    { id: "kho-rack-a3", zoneId: "rack", label: "Kệ A3", col: 10, row: 9, w: 1, h: 4 },
 
-    { id: "kho-rack-d1", zoneId: "rack", label: "Kệ D tường", col: 15, row: 1, w: 1, h: 10 },
+    // Cột B: 4 + 4 + 2 · lối 2860
+    { id: "kho-rack-b1", zoneId: "rack", label: "Kệ B1", col: 12, row: 2, w: 1, h: 3 },
+    { id: "kho-rack-b2", zoneId: "rack", label: "Kệ B2", col: 12, row: 6, w: 1, h: 2 },
+    { id: "kho-cot-1", zoneId: "pillar", label: "Cột", col: 12, row: 8, w: 1, h: 1 },
+    { id: "kho-rack-b3", zoneId: "rack", label: "Kệ B3", col: 12, row: 9, w: 1, h: 4 },
 
-    { id: "kho-manager", zoneId: "service", label: "Manager", col: 0, row: 7, w: 2, h: 1 },
-    { id: "kho-electric", zoneId: "service", label: "Hyper electric 17m²", col: 0, row: 8, w: 3, h: 3 },
-    { id: "kho-staging", zoneId: "staging", label: "Khu chờ xuất", col: 3, row: 7, w: 4, h: 2 },
-    { id: "kho-pallet", zoneId: "receiving", label: "Pallet nhận", col: 7, row: 7, w: 2, h: 2 },
+    // Cột C+D đôi lưng-lưng
+    { id: "kho-rack-c1", zoneId: "rack", label: "Kệ C1 · đôi", col: 13, row: 2, w: 1, h: 3 },
+    { id: "kho-rack-d1", zoneId: "rack", label: "Kệ D1 · đôi", col: 14, row: 2, w: 1, h: 3 },
+    { id: "kho-rack-c2", zoneId: "rack", label: "Kệ C2 · đôi", col: 13, row: 6, w: 1, h: 2 },
+    { id: "kho-rack-d2", zoneId: "rack", label: "Kệ D2 · đôi", col: 14, row: 6, w: 1, h: 2 },
+    { id: "kho-cot-2", zoneId: "pillar", label: "Cột", col: 13, row: 8, w: 1, h: 1 },
+    { id: "kho-cot-3", zoneId: "pillar", label: "Cột", col: 14, row: 8, w: 1, h: 1 },
+    { id: "kho-rack-c3", zoneId: "rack", label: "Kệ C3 · đôi", col: 13, row: 9, w: 1, h: 4 },
+    { id: "kho-rack-d3", zoneId: "rack", label: "Kệ D3 · đôi", col: 14, row: 9, w: 1, h: 4 },
+
+    // Cột E tường · lối 3600
+    { id: "kho-rack-e1", zoneId: "rack", label: "Kệ E tường", col: 16, row: 3, w: 2, h: 10 },
+
+    // —— Chờ xuất dưới dock ——
+    { id: "kho-staging", zoneId: "staging", label: "Khu chờ xuất", col: 3, row: 8, w: 4, h: 2 },
+    { id: "kho-pallet", zoneId: "receiving", label: "Pallet nhận", col: 7, row: 8, w: 2, h: 2 },
   ],
 };
 
