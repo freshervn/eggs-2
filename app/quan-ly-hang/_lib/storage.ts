@@ -20,8 +20,16 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v3";
-const LEGACY_KEY = "shelfcode.v2";
+export const STORAGE_KEY = "shelfcode.v9";
+const LEGACY_KEYS = [
+  "shelfcode.v8",
+  "shelfcode.v7",
+  "shelfcode.v6",
+  "shelfcode.v5",
+  "shelfcode.v4",
+  "shelfcode.v3",
+  "shelfcode.v2",
+];
 
 export function defaultState(): ShelfcodeState {
   return {
@@ -32,44 +40,56 @@ export function defaultState(): ShelfcodeState {
       {
         code: "8934567890701",
         floorId: "cua-hang",
-        slotId: "produce-1",
+        slotId: "ch-trai-tn",
         placedAt: Date.now() - 86_400_000,
       },
       {
         code: "8934567890001",
         floorId: "cua-hang",
-        slotId: "dairy-1",
+        slotId: "ch-bh-l4",
         placedAt: Date.now() - 50_000_000,
       },
       {
         code: "8934567890301",
         floorId: "cua-hang",
-        slotId: "aisle-b-1",
+        slotId: "ch-bh-r2",
         placedAt: Date.now() - 20_000_000,
       },
       {
         code: "8934567890602",
         floorId: "cua-hang",
-        slotId: "aisle-c-2",
+        slotId: "ch-bh-l3",
         placedAt: Date.now() - 10_000_000,
       },
       {
         code: "8934567890401",
         floorId: "cua-hang",
-        slotId: "aisle-d-1",
+        slotId: "ch-home-1",
         placedAt: Date.now() - 5_000_000,
       },
       {
         code: "8934567890201",
         floorId: "kho",
-        slotId: "rack-a-1",
+        slotId: "kho-rack-b1",
         placedAt: Date.now() - 4_000_000,
       },
       {
-        code: "8934567890801",
+        code: "8934567890303",
         floorId: "kho",
-        slotId: "cold-1",
+        slotId: "kho-dock",
+        placedAt: Date.now() - 3_500_000,
+      },
+      {
+        code: "8934567890402",
+        floorId: "kho",
+        slotId: "kho-rack-e1",
         placedAt: Date.now() - 3_000_000,
+      },
+      {
+        code: "8934567890202",
+        floorId: "san",
+        slotId: "san-ctn-1",
+        placedAt: Date.now() - 2_000_000,
       },
     ],
   };
@@ -127,8 +147,29 @@ export function readState(): ShelfcodeState {
       };
     }
 
-    const legacy = window.localStorage.getItem(LEGACY_KEY);
-    if (legacy) {
+    for (const key of LEGACY_KEYS) {
+      const legacy = window.localStorage.getItem(key);
+      if (!legacy) continue;
+      // Layout HYPER mới: giữ catalog, gắn lại toàn bộ mặt sàn mặc định.
+      try {
+        const parsed = JSON.parse(legacy) as Partial<ShelfcodeState>;
+        if (Array.isArray(parsed.floors) && parsed.floors.length > 0) {
+          const base = defaultState();
+          const next: ShelfcodeState = {
+            catalog:
+              Array.isArray(parsed.catalog) && parsed.catalog.length > 0
+                ? parsed.catalog
+                : base.catalog,
+            floors: structuredClone(DEFAULT_FLOORS),
+            activeFloorId: STORE_FLOOR.id,
+            placements: base.placements,
+          };
+          writeState(next);
+          return next;
+        }
+      } catch {
+        // fall through
+      }
       const migrated = migrateLegacy(legacy);
       if (migrated) {
         writeState(migrated);
@@ -244,8 +285,8 @@ export function resizeFloor(
   cols: number,
   rows: number,
 ): ShelfcodeState {
-  const nextCols = Math.min(12, Math.max(4, cols));
-  const nextRows = Math.min(10, Math.max(3, rows));
+  const nextCols = Math.min(14, Math.max(4, cols));
+  const nextRows = Math.min(12, Math.max(3, rows));
   const floor = state.floors.find((f) => f.id === floorId);
   if (!floor) return state;
   const slots = floor.slots.filter(
