@@ -20,8 +20,8 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v4";
-const LEGACY_KEYS = ["shelfcode.v3", "shelfcode.v2"];
+export const STORAGE_KEY = "shelfcode.v5";
+const LEGACY_KEYS = ["shelfcode.v4", "shelfcode.v3", "shelfcode.v2"];
 
 export function defaultState(): ShelfcodeState {
   return {
@@ -147,6 +147,10 @@ export function readState(): ShelfcodeState {
         const parsed = JSON.parse(legacy) as Partial<ShelfcodeState>;
         if (Array.isArray(parsed.floors) && parsed.floors.length > 0) {
           const base = defaultState();
+          const savedStore = parsed.floors.find((f) => f.id === "cua-hang");
+          const floors = structuredClone(DEFAULT_FLOORS).map((floor) =>
+            floor.id === "cua-hang" && savedStore ? savedStore : floor,
+          );
           const storePlacements = Array.isArray(parsed.placements)
             ? parsed.placements.filter((p) => p.floorId === "cua-hang")
             : [];
@@ -155,7 +159,7 @@ export function readState(): ShelfcodeState {
               Array.isArray(parsed.catalog) && parsed.catalog.length > 0
                 ? parsed.catalog
                 : base.catalog,
-            floors: structuredClone(DEFAULT_FLOORS),
+            floors,
             activeFloorId: STORE_FLOOR.id,
             placements: [
               ...storePlacements,

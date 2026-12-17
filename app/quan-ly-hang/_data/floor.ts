@@ -42,17 +42,18 @@ export const ZONE_PALETTE: FloorZone[] = [
   { id: "cold", name: "Kho lạnh", short: "LẠNH", tone: "#3a6fa0" },
   { id: "staging", name: "Khu chờ xuất", short: "XUẤT", tone: "#8a6a3a" },
   { id: "packing", name: "Đóng gói", short: "GÓI", tone: "#6b5b8a" },
-  // Kho theo sơ đồ thực tế
-  { id: "snack", name: "Bánh kẹo · snack", short: "BÁNH", tone: "#8b5a9e" },
-  { id: "dry", name: "Gia vị · khô", short: "KHÔ", tone: "#d4a017" },
-  { id: "noodle", name: "Mì · cháo · bún", short: "MÌ", tone: "#c9a227" },
-  { id: "drink", name: "Đồ uống", short: "UỐNG", tone: "#3f9b6a" },
-  { id: "hl", name: "Hàng HL", short: "HL", tone: "#d4a0b8" },
-  { id: "house", name: "Hóa phẩm", short: "HP", tone: "#4a7eb5" },
-  { id: "care", name: "Chăm sóc cá nhân", short: "CS", tone: "#c4a574" },
-  { id: "milk", name: "Sữa", short: "SỮA", tone: "#5b8fd4" },
-  { id: "pillar", name: "Cột nhà", short: "CỘT", tone: "#2a2a2a" },
-  { id: "kho-zone", name: "Khu vực kho", short: "KHO", tone: "#6b7c8d" },
+  // Kho theo sơ đồ thực tế (màu khối nhìn tổng thể)
+  { id: "snack", name: "Bánh kẹo · snack", short: "BÁNH", tone: "#9a5f9e" },
+  { id: "dry", name: "Gia vị · khô", short: "KHÔ", tone: "#e6c23a" },
+  { id: "noodle", name: "Mì · cháo · bún", short: "MÌ", tone: "#d9b12a" },
+  { id: "drink", name: "Đồ uống", short: "UỐNG", tone: "#3f9a68" },
+  { id: "hl", name: "Hàng HL", short: "HL", tone: "#e0a8c0" },
+  { id: "house", name: "Hóa phẩm", short: "HP", tone: "#4d86c7" },
+  { id: "care", name: "Chăm sóc cá nhân", short: "CS", tone: "#d2b07a" },
+  { id: "milk", name: "Sữa", short: "SỮA", tone: "#5a91d6" },
+  { id: "pillar", name: "Cột nhà", short: "CỘT", tone: "#1e1e1e" },
+  { id: "kho-zone", name: "Khu vực kho", short: "KHO", tone: "#8a96a3" },
+  { id: "total", name: "TOTAL", short: "TOTAL", tone: "#c5ccd4" },
   // Sân / container
   { id: "yard", name: "Sân bãi", short: "SÂN", tone: "#7a8f6a" },
   { id: "container", name: "Container", short: "CTN", tone: "#3d5c6e" },
@@ -164,80 +165,118 @@ export const STORE_FLOOR: FloorPlan = {
 };
 
 /**
- * Mặt sàn Kho — theo sơ đồ thực tế (bánh kẹo, khô, mì, đồ uống, HL, hóa phẩm, sữa).
- * Lưới 12×9 tối ưu xem trên điện thoại.
+ * Mặt sàn Kho — bám sơ đồ thiết kế (khối màu + lối trống).
+ * Lưới dày: tổng thể nhìn màu, phóng to mới đọc chữ.
+ *
+ * Cột: 0–11 khu hàng · 12–13 sữa/TOTAL · 14–15 khu kho
+ * Hàng trống 4 / 7 / 10 = lối đi
  */
 export const WAREHOUSE_FLOOR: FloorPlan = {
   id: "kho",
   name: "Kho",
-  cols: 12,
-  rows: 9,
+  cols: 16,
+  rows: 15,
   slots: [
-    // Hàng trên — bánh kẹo / snack (tím)
+    // —— Tím: bánh / snack (trên) ——
     { id: "kho-banh-quy", zoneId: "snack", label: "Bánh quy", col: 0, row: 0, w: 2, h: 1 },
     { id: "kho-banh-keo", zoneId: "snack", label: "Bánh kẹo", col: 2, row: 0, w: 2, h: 1 },
     { id: "kho-ngu-coc", zoneId: "snack", label: "Ngũ cốc", col: 4, row: 0, w: 2, h: 1 },
     { id: "kho-ca-phe", zoneId: "snack", label: "Cà phê", col: 6, row: 0, w: 2, h: 1 },
     { id: "kho-tra", zoneId: "snack", label: "Trà", col: 8, row: 0, w: 2, h: 1 },
-    { id: "kho-loi-vao", zoneId: "entrance", label: "Lối vào", col: 10, row: 0, w: 2, h: 1 },
+    { id: "kho-banh-quy-b", zoneId: "snack", label: "Bánh quy", col: 10, row: 0, w: 2, h: 1 },
+    { id: "kho-loi-vao", zoneId: "entrance", label: "Lối vào chính", col: 14, row: 0, w: 2, h: 1 },
 
-    { id: "kho-banh-man", zoneId: "snack", label: "Bánh mặn", col: 0, row: 1, w: 3, h: 1 },
-    { id: "kho-banh-ngot", zoneId: "snack", label: "Bánh ngọt", col: 3, row: 1, w: 3, h: 1 },
-    { id: "kho-snack", zoneId: "snack", label: "Snack", col: 6, row: 1, w: 2, h: 1 },
-    { id: "kho-sua-tuoi", zoneId: "milk", label: "Sữa tươi", col: 10, row: 1, w: 2, h: 1 },
+    { id: "kho-banh-man", zoneId: "snack", label: "410 Bánh quy mặn", col: 0, row: 1, w: 3, h: 1 },
+    { id: "kho-banh-ngot", zoneId: "snack", label: "420 Bánh ngọt", col: 3, row: 1, w: 3, h: 1 },
+    { id: "kho-snack", zoneId: "snack", label: "430 Snack", col: 6, row: 1, w: 3, h: 1 },
+    { id: "kho-banh-quy-c", zoneId: "snack", label: "450 Bánh quy", col: 9, row: 1, w: 3, h: 1 },
+    { id: "kho-sua-tuoi", zoneId: "milk", label: "Sữa tươi", col: 12, row: 1, w: 2, h: 1 },
+    { id: "kho-khu-kho", zoneId: "kho-zone", label: "Khu vực kho", col: 14, row: 1, w: 2, h: 13 },
 
-    // Giữa trên — bánh mềm + gia vị khô (tím + vàng)
-    { id: "kho-banh-mem", zoneId: "snack", label: "Bánh mềm", col: 0, row: 2, w: 2, h: 1 },
-    { id: "kho-banh-quy-2", zoneId: "snack", label: "Bánh quy", col: 2, row: 2, w: 1, h: 1 },
-    { id: "kho-dau-an", zoneId: "dry", label: "Dầu ăn", col: 4, row: 2, w: 2, h: 1 },
-    { id: "kho-nuoc-mam", zoneId: "dry", label: "Nước mắm", col: 6, row: 2, w: 2, h: 1 },
-    { id: "kho-hat-nem", zoneId: "dry", label: "Hạt nêm", col: 8, row: 2, w: 2, h: 1 },
-    { id: "kho-sua-hat", zoneId: "milk", label: "Sữa hạt", col: 10, row: 2, w: 2, h: 1 },
+    { id: "kho-banh-mem-a", zoneId: "snack", label: "Bánh mềm", col: 0, row: 2, w: 2, h: 1 },
+    { id: "kho-banh-quy-d", zoneId: "snack", label: "Bánh quy", col: 2, row: 2, w: 2, h: 1 },
+    { id: "kho-banh-keo-b", zoneId: "snack", label: "Kẹo", col: 4, row: 2, w: 2, h: 1 },
+    { id: "kho-ngu-coc-b", zoneId: "snack", label: "Ngũ cốc", col: 6, row: 2, w: 2, h: 1 },
+    { id: "kho-ca-phe-b", zoneId: "snack", label: "Cà phê", col: 8, row: 2, w: 2, h: 1 },
+    { id: "kho-tra-b", zoneId: "snack", label: "Trà", col: 10, row: 2, w: 2, h: 1 },
+    { id: "kho-sua-hat", zoneId: "milk", label: "Sữa hạt", col: 12, row: 2, w: 2, h: 1 },
 
-    // Nông sản / mì + cột + gia vị nước
-    { id: "kho-nong-san", zoneId: "dry", label: "Nông sản", col: 0, row: 3, w: 2, h: 1 },
-    { id: "kho-mi-mien", zoneId: "noodle", label: "Mì miến", col: 2, row: 3, w: 1, h: 1 },
-    { id: "kho-rong-bien", zoneId: "dry", label: "Rong biển", col: 3, row: 3, w: 1, h: 1 },
-    { id: "kho-cot-1", zoneId: "pillar", label: "Cột", col: 4, row: 3, w: 1, h: 2 },
-    { id: "kho-mi-ly", zoneId: "noodle", label: "Mì ly", col: 5, row: 3, w: 2, h: 1 },
-    { id: "kho-chao", zoneId: "noodle", label: "Cháo", col: 7, row: 3, w: 1, h: 1 },
-    { id: "kho-cot-2", zoneId: "pillar", label: "Cột", col: 8, row: 3, w: 1, h: 2 },
-    { id: "kho-tuong-ot", zoneId: "dry", label: "Tương ớt", col: 9, row: 3, w: 1, h: 1 },
-    { id: "kho-khu-kho", zoneId: "kho-zone", label: "Khu kho", col: 10, row: 3, w: 2, h: 3 },
+    { id: "kho-banh-mem-b", zoneId: "snack", label: "Bánh mềm", col: 0, row: 3, w: 2, h: 1 },
+    { id: "kho-banh-quy-e", zoneId: "snack", label: "Bánh quy", col: 2, row: 3, w: 2, h: 1 },
+    { id: "kho-keo", zoneId: "dry", label: "Kẹo", col: 4, row: 3, w: 2, h: 1 },
+    { id: "kho-dau-an", zoneId: "dry", label: "Dầu ăn", col: 6, row: 3, w: 2, h: 1 },
+    { id: "kho-nuoc-mam", zoneId: "dry", label: "Nước mắm", col: 8, row: 3, w: 2, h: 1 },
+    { id: "kho-hat-nem", zoneId: "dry", label: "Hạt nêm", col: 10, row: 3, w: 2, h: 1 },
+    { id: "kho-sua-lua", zoneId: "milk", label: "Sữa lúa mạch", col: 12, row: 3, w: 2, h: 1 },
 
-    { id: "kho-mi-an-lien", zoneId: "noodle", label: "Mì ăn liền", col: 0, row: 4, w: 2, h: 1 },
-    { id: "kho-bun-pho", zoneId: "noodle", label: "Bún phở", col: 2, row: 4, w: 2, h: 1 },
-    { id: "kho-gia-vi", zoneId: "dry", label: "Gia vị", col: 5, row: 4, w: 2, h: 1 },
-    { id: "kho-nuoc-tuong", zoneId: "dry", label: "Nước tương", col: 7, row: 4, w: 1, h: 1 },
-    { id: "kho-dau-hao", zoneId: "dry", label: "Dầu hào", col: 9, row: 4, w: 1, h: 1 },
+    // row 4 = lối
+    { id: "kho-banh-mem-c", zoneId: "snack", label: "Bánh mềm", col: 0, row: 5, w: 2, h: 1 },
+    { id: "kho-banh-quy-f", zoneId: "snack", label: "Bánh quy", col: 2, row: 5, w: 2, h: 1 },
+    { id: "kho-mi-chinh", zoneId: "dry", label: "Mì chính", col: 4, row: 5, w: 2, h: 1 },
+    { id: "kho-bot-nem", zoneId: "dry", label: "Bột nêm", col: 6, row: 5, w: 2, h: 1 },
+    { id: "kho-gia-vi-kho", zoneId: "dry", label: "Gia vị khô", col: 8, row: 5, w: 2, h: 1 },
+    { id: "kho-dau-an-b", zoneId: "dry", label: "Dầu ăn", col: 10, row: 5, w: 2, h: 1 },
+    { id: "kho-total", zoneId: "total", label: "TOTAL", col: 12, row: 5, w: 2, h: 4 },
 
-    // Đồ uống (xanh lá)
-    { id: "kho-yen", zoneId: "drink", label: "Yến", col: 0, row: 5, w: 2, h: 1 },
-    { id: "kho-bia", zoneId: "drink", label: "Bia", col: 2, row: 5, w: 2, h: 1 },
-    { id: "kho-ruou", zoneId: "drink", label: "Rượu", col: 4, row: 5, w: 2, h: 1 },
-    { id: "kho-nuoc-loc", zoneId: "drink", label: "Nước lọc", col: 6, row: 5, w: 2, h: 1 },
-    { id: "kho-tang-luc", zoneId: "drink", label: "Tăng lực", col: 8, row: 5, w: 2, h: 1 },
+    { id: "kho-nong-san", zoneId: "dry", label: "Nông sản sấy", col: 0, row: 6, w: 2, h: 1 },
+    { id: "kho-mi-mien", zoneId: "noodle", label: "Mì miến", col: 2, row: 6, w: 1, h: 1 },
+    { id: "kho-rong-bien", zoneId: "dry", label: "Rong biển", col: 3, row: 6, w: 1, h: 1 },
+    { id: "kho-nuoc-mam-b", zoneId: "dry", label: "Nước mắm", col: 4, row: 6, w: 2, h: 1 },
+    { id: "kho-hat-nem-b", zoneId: "dry", label: "Hạt nêm", col: 6, row: 6, w: 2, h: 1 },
+    { id: "kho-tuong-ot", zoneId: "dry", label: "Tương ớt", col: 8, row: 6, w: 2, h: 1 },
+    { id: "kho-nuoc-tuong", zoneId: "dry", label: "Nước tương", col: 10, row: 6, w: 2, h: 1 },
 
-    { id: "kho-nuoc-ngot", zoneId: "drink", label: "Nước ngọt", col: 0, row: 6, w: 3, h: 1 },
-    { id: "kho-tra-chai", zoneId: "drink", label: "Trà chai", col: 3, row: 6, w: 3, h: 1 },
-    { id: "kho-nuoc-ep", zoneId: "drink", label: "Nước ép", col: 6, row: 6, w: 2, h: 1 },
-    { id: "kho-sua-lua", zoneId: "milk", label: "Sữa lúa", col: 10, row: 6, w: 2, h: 1 },
+    // row 7 = lối · khối mì + 2 cột
+    { id: "kho-mi-an-lien", zoneId: "noodle", label: "Mì ăn liền", col: 0, row: 8, w: 2, h: 1 },
+    { id: "kho-bun-pho", zoneId: "noodle", label: "Bún phở", col: 2, row: 8, w: 2, h: 1 },
+    { id: "kho-cot-1", zoneId: "pillar", label: "Cột", col: 4, row: 8, w: 1, h: 2 },
+    { id: "kho-mi-ly", zoneId: "noodle", label: "Mì ly", col: 5, row: 8, w: 2, h: 1 },
+    { id: "kho-chao", zoneId: "noodle", label: "Cháo", col: 7, row: 8, w: 1, h: 1 },
+    { id: "kho-cot-2", zoneId: "pillar", label: "Cột", col: 8, row: 8, w: 1, h: 2 },
+    { id: "kho-gia-vi", zoneId: "dry", label: "Gia vị", col: 9, row: 8, w: 1, h: 1 },
+    { id: "kho-dau-hao", zoneId: "dry", label: "Dầu hào", col: 10, row: 8, w: 1, h: 1 },
+    { id: "kho-tuong-ot-b", zoneId: "dry", label: "Tương ớt", col: 11, row: 8, w: 1, h: 1 },
 
-    // HL (hồng)
-    { id: "kho-hl-1", zoneId: "hl", label: "HL 1", col: 0, row: 7, w: 2, h: 1 },
-    { id: "kho-hl-2", zoneId: "hl", label: "HL 2", col: 2, row: 7, w: 2, h: 1 },
-    { id: "kho-hl-3", zoneId: "hl", label: "HL 3", col: 4, row: 7, w: 2, h: 1 },
-    { id: "kho-hl-4", zoneId: "hl", label: "HL 4", col: 6, row: 7, w: 2, h: 1 },
-    { id: "kho-hl-5", zoneId: "hl", label: "HL 5", col: 8, row: 7, w: 2, h: 1 },
-    { id: "kho-total", zoneId: "kho-zone", label: "TOTAL", col: 10, row: 7, w: 2, h: 1 },
+    { id: "kho-mi-an-lien-b", zoneId: "noodle", label: "Mì ăn liền", col: 0, row: 9, w: 2, h: 1 },
+    { id: "kho-mi-mien-b", zoneId: "noodle", label: "Mì miến", col: 2, row: 9, w: 2, h: 1 },
+    { id: "kho-mi-ly-b", zoneId: "noodle", label: "Mì ly", col: 5, row: 9, w: 1, h: 1 },
+    { id: "kho-chao-b", zoneId: "noodle", label: "Cháo", col: 6, row: 9, w: 2, h: 1 },
+    { id: "kho-nuoc-tuong-b", zoneId: "dry", label: "Nước tương", col: 9, row: 9, w: 1, h: 1 },
+    { id: "kho-dau-hao-b", zoneId: "dry", label: "Dầu hào", col: 10, row: 9, w: 1, h: 1 },
+    { id: "kho-gia-vi-b", zoneId: "dry", label: "Gia vị", col: 11, row: 9, w: 1, h: 1 },
 
-    // Hóa phẩm + chăm sóc (xanh dương + nâu)
-    { id: "kho-nuoc-giat", zoneId: "house", label: "Nước giặt", col: 0, row: 8, w: 2, h: 1 },
-    { id: "kho-nuoc-xa", zoneId: "house", label: "Nước xả", col: 2, row: 8, w: 2, h: 1 },
-    { id: "kho-rua-chen", zoneId: "house", label: "Rửa chén", col: 4, row: 8, w: 2, h: 1 },
-    { id: "kho-lau-san", zoneId: "house", label: "Lau sàn", col: 6, row: 8, w: 2, h: 1 },
-    { id: "kho-tam-goi", zoneId: "care", label: "Tắm gội", col: 8, row: 8, w: 2, h: 1 },
-    { id: "kho-rang-mieng", zoneId: "care", label: "Răng miệng", col: 10, row: 8, w: 2, h: 1 },
+    // row 10 = lối · đồ uống xanh
+    { id: "kho-yen", zoneId: "drink", label: "Yến", col: 0, row: 11, w: 2, h: 1 },
+    { id: "kho-bia", zoneId: "drink", label: "Bia", col: 2, row: 11, w: 2, h: 1 },
+    { id: "kho-ruou", zoneId: "drink", label: "Rượu", col: 4, row: 11, w: 2, h: 1 },
+    { id: "kho-nuoc-loc", zoneId: "drink", label: "Nước lọc", col: 6, row: 11, w: 2, h: 1 },
+    { id: "kho-tang-luc", zoneId: "drink", label: "Nước tăng lực", col: 8, row: 11, w: 2, h: 1 },
+    { id: "kho-nuoc-ngot", zoneId: "drink", label: "Nước ngọt", col: 10, row: 11, w: 2, h: 1 },
+
+    { id: "kho-tra-chai", zoneId: "drink", label: "Trà chai", col: 0, row: 12, w: 3, h: 1 },
+    { id: "kho-nuoc-ep", zoneId: "drink", label: "Nước ép", col: 3, row: 12, w: 3, h: 1 },
+    { id: "kho-bia-b", zoneId: "drink", label: "Bia", col: 6, row: 12, w: 2, h: 1 },
+    { id: "kho-nuoc-loc-b", zoneId: "drink", label: "Nước lọc", col: 8, row: 12, w: 2, h: 1 },
+    { id: "kho-tang-luc-b", zoneId: "drink", label: "Tăng lực", col: 10, row: 12, w: 2, h: 1 },
+
+    // —— HL hồng ——
+    { id: "kho-hl-1", zoneId: "hl", label: "HL", col: 0, row: 13, w: 1, h: 1 },
+    { id: "kho-hl-2", zoneId: "hl", label: "HL", col: 1, row: 13, w: 1, h: 1 },
+    { id: "kho-hl-3", zoneId: "hl", label: "HL", col: 2, row: 13, w: 1, h: 1 },
+    { id: "kho-hl-4", zoneId: "hl", label: "HL", col: 3, row: 13, w: 1, h: 1 },
+    { id: "kho-hl-5", zoneId: "hl", label: "HL", col: 4, row: 13, w: 1, h: 1 },
+    { id: "kho-hl-6", zoneId: "hl", label: "HL", col: 5, row: 13, w: 1, h: 1 },
+    { id: "kho-hl-7", zoneId: "hl", label: "HL", col: 6, row: 13, w: 1, h: 1 },
+    { id: "kho-hl-8", zoneId: "hl", label: "HL", col: 7, row: 13, w: 1, h: 1 },
+
+    // —— Hóa phẩm xanh + chăm sóc ——
+    { id: "kho-nuoc-giat", zoneId: "house", label: "Nước giặt P&G", col: 0, row: 14, w: 2, h: 1 },
+    { id: "kho-nuoc-xa", zoneId: "house", label: "Nước xả", col: 2, row: 14, w: 2, h: 1 },
+    { id: "kho-rua-chen", zoneId: "house", label: "Rửa chén", col: 4, row: 14, w: 2, h: 1 },
+    { id: "kho-lau-san", zoneId: "house", label: "Lau sàn Unilever", col: 6, row: 14, w: 2, h: 1 },
+    { id: "kho-xa-bong", zoneId: "house", label: "Xà bông", col: 8, row: 14, w: 2, h: 1 },
+    { id: "kho-tam-goi", zoneId: "care", label: "Tắm gội", col: 10, row: 14, w: 2, h: 1 },
+    { id: "kho-rang-mieng", zoneId: "care", label: "Răng miệng", col: 12, row: 14, w: 2, h: 1 },
   ],
 };
 

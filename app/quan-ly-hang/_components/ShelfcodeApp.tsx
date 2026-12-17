@@ -584,18 +584,80 @@ export default function ShelfcodeApp() {
           background:
             linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.18)),
             #9fb5ab;
-          padding: 0.55rem;
+          padding: 0.45rem;
           animation: shelfcode-rise 0.8s 0.08s ease both;
         }
 
         .shelfcode-map {
           width: 100%;
+          display: grid;
+          gap: 0.4rem;
+        }
+
+        .shelfcode-map-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+        }
+
+        .shelfcode-map-hint {
+          font-size: 0.72rem;
+          color: var(--sc-muted);
+          line-height: 1.25;
+        }
+
+        .shelfcode-zoom-btns {
+          display: flex;
+          gap: 0.25rem;
+          flex-shrink: 0;
+        }
+
+        .shelfcode-zoom-btn {
+          width: 2rem;
+          height: 2rem;
+          border: 1px solid var(--sc-line);
+          background: rgba(255, 255, 255, 0.75);
+          color: var(--sc-ink);
+          font: inherit;
+          font-weight: 700;
+          cursor: pointer;
+          padding: 0;
+        }
+
+        .shelfcode-zoom-btn:disabled {
+          opacity: 0.4;
+          cursor: default;
+        }
+
+        .shelfcode-map-viewport {
+          overflow: hidden;
+          touch-action: none;
+          border: 1px solid rgba(16, 35, 31, 0.12);
+          background: #e8eee9;
+          min-height: min(52dvh, 30rem);
+          cursor: grab;
+        }
+
+        .shelfcode-map-viewport:active {
+          cursor: grabbing;
+        }
+
+        .shelfcode-map-canvas {
+          width: 100%;
+          will-change: transform;
         }
 
         .shelfcode-grid {
           display: grid;
-          gap: 0.35rem;
-          min-height: min(56dvh, 32rem);
+          gap: 0.28rem;
+          min-height: min(52dvh, 30rem);
+          padding: 0.2rem;
+        }
+
+        .shelfcode-grid.is-dense {
+          gap: 0.1rem;
+          min-height: min(58dvh, 34rem);
         }
 
         .shelfcode-slot {
@@ -603,19 +665,44 @@ export default function ShelfcodeApp() {
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          gap: 0.35rem;
-          border: 1px solid rgba(16, 35, 31, 0.18);
-          background:
-            linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12)),
-            color-mix(in srgb, var(--slot-tone) 42%, #f4f8f5);
+          gap: 0.2rem;
+          border: 1px solid rgba(16, 35, 31, 0.16);
+          background: color-mix(in srgb, var(--slot-tone) 78%, #f4f8f5);
           color: var(--sc-ink);
           text-align: left;
-          padding: 0.4rem 0.45rem;
+          padding: 0.22rem 0.28rem;
           cursor: pointer;
+          min-width: 0;
+          min-height: 0;
+          overflow: hidden;
           transition:
-            transform 160ms ease,
             box-shadow 160ms ease,
-            border-color 160ms ease;
+            border-color 160ms ease,
+            filter 160ms ease;
+        }
+
+        .shelfcode-map-viewport.is-overview .shelfcode-slot {
+          background: color-mix(in srgb, var(--slot-tone) 88%, #ffffff);
+          border-color: rgba(16, 35, 31, 0.1);
+          padding: 0.08rem;
+        }
+
+        .shelfcode-slot.is-pillar {
+          background: #1e1e1e;
+          color: #eee;
+          border-color: #111;
+        }
+
+        .shelfcode-dot {
+          width: 0.35rem;
+          height: 0.35rem;
+          border-radius: 50%;
+          margin: auto;
+          background: rgba(16, 35, 31, 0.55);
+        }
+
+        .shelfcode-slot.has-stock .shelfcode-dot {
+          background: var(--sc-accent);
         }
 
         .shelfcode-slot-ghost {
@@ -630,8 +717,8 @@ export default function ShelfcodeApp() {
 
         .shelfcode-slot:hover,
         .shelfcode-slot:focus-visible {
-          transform: translateY(-1px);
           outline: none;
+          filter: brightness(1.06);
           box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc-accent) 55%, white);
         }
 
