@@ -135,78 +135,93 @@ export function newSlotId(): string {
 }
 
 /**
- * Cửa hàng — sơ đồ HYPER NSA:
- * thực phẩm tươi (trên) · kệ xanh/bách hóa + TOTAL PROMO ·
- * HOME / HARD / SOFT (dưới) · CHECKOUT 18 COC (phải).
+ * Cửa hàng — đúng 3 bản vẽ HYPER / thực phẩm tươi / LABO:
+ * LABO + chế biến (trên) · đảo tủ mát + trái cây · kệ xanh/bách hóa +
+ * TOTAL PROMO · HBA · HOME/HARD/SOFT · checkout 18 COC.
  */
 export const STORE_FLOOR: FloorPlan = {
   id: "cua-hang",
   name: "Cửa hàng",
   cols: 18,
-  rows: 15,
+  rows: 16,
   slots: [
-    // —— Trên: tươi + đảo ——
-    { id: "ch-wall-l", zoneId: "fresh", label: "Tủ tường trái", col: 0, row: 0, w: 1, h: 8 },
-    { id: "ch-lau", zoneId: "cooler", label: "Lẩu", col: 1, row: 0, w: 2, h: 1 },
-    { id: "ch-thit-tu", zoneId: "cooler", label: "Thịt", col: 3, row: 0, w: 2, h: 1 },
-    { id: "ch-hai-san", zoneId: "cooler", label: "Hải sản", col: 5, row: 0, w: 2, h: 1 },
-    { id: "ch-pha-che", zoneId: "cooler", label: "TP pha chế sẵn", col: 7, row: 0, w: 2, h: 1 },
-    { id: "ch-svaba", zoneId: "cooler", label: "SVABA H900", col: 10, row: 0, w: 2, h: 1 },
-    { id: "ch-trai-tn", zoneId: "fruit", label: "Trái cây trong nước", col: 12, row: 0, w: 2, h: 1 },
-    { id: "ch-trai-nk", zoneId: "fruit", label: "Trái cây nhập", col: 14, row: 0, w: 2, h: 1 },
+    // —— Hàng LABO / chế biến (mép trên bản HYPER) ——
+    { id: "ch-dong", zoneId: "frozen", label: "Phòng đông lạnh 37m²", col: 0, row: 0, w: 2, h: 2 },
+    { id: "ch-labo", zoneId: "labo", label: "LABO 424m²", col: 2, row: 0, w: 4, h: 2 },
+    { id: "ch-deli-cold", zoneId: "deli", label: "Gỏi deli cold", col: 6, row: 0, w: 2, h: 1 },
+    { id: "ch-deli-boh", zoneId: "deli", label: "Gỏi deli BOH", col: 8, row: 0, w: 2, h: 1 },
+    { id: "ch-sushi", zoneId: "deli", label: "Sushi BOH", col: 10, row: 0, w: 2, h: 1 },
+    { id: "ch-cold-dairy", zoneId: "cold", label: "Cold dairy + thịt CB", col: 12, row: 0, w: 3, h: 2 },
+    { id: "ch-rua", zoneId: "wash", label: "Rửa chén", col: 15, row: 0, w: 1, h: 1 },
     { id: "ch-co-1", zoneId: "checkout", label: "CO 1–3", col: 16, row: 0, w: 2, h: 1 },
 
-    { id: "ch-rau", zoneId: "green-cold", label: "Rau củ", col: 1, row: 1, w: 2, h: 1 },
-    { id: "ch-chay", zoneId: "green-cold", label: "TP chay", col: 3, row: 1, w: 2, h: 1 },
-    { id: "ch-vien", zoneId: "cooler", label: "Các loại viên", col: 5, row: 1, w: 2, h: 1 },
-    { id: "ch-dimsum", zoneId: "cooler", label: "Dimsum", col: 7, row: 1, w: 2, h: 1 },
-    { id: "ch-thit-kho", zoneId: "dry-island", label: "Thịt / cá khô", col: 10, row: 1, w: 2, h: 1 },
-    { id: "ch-trai-say", zoneId: "dry-island", label: "Trái sấy / hạt", col: 12, row: 1, w: 2, h: 1 },
-    { id: "ch-su-kien", zoneId: "promo", label: "Khu sự kiện", col: 14, row: 1, w: 2, h: 1 },
+    { id: "ch-rau-lanh", zoneId: "green-cold", label: "Rau quả tươi lạnh", col: 0, row: 2, w: 2, h: 1 },
+    { id: "ch-ca", zoneId: "fishery", label: "Chế biến cá", col: 6, row: 1, w: 2, h: 1 },
+    { id: "ch-thit", zoneId: "butchery", label: "Chế biến thịt", col: 8, row: 1, w: 2, h: 1 },
+    { id: "ch-cold-ca", zoneId: "cold", label: "P. lạnh hải sản", col: 10, row: 1, w: 2, h: 1 },
+    { id: "ch-cold-thit", zoneId: "cold", label: "P. lạnh thịt", col: 15, row: 1, w: 1, h: 1 },
     { id: "ch-co-2", zoneId: "checkout", label: "CO 4–6", col: 16, row: 1, w: 2, h: 1 },
 
-    // —— Kệ xanh ——
-    { id: "ch-blue-l1", zoneId: "grocery-blue", label: "Kệ xanh L · 1–7", col: 1, row: 3, w: 6, h: 1 },
-    { id: "ch-promo", zoneId: "promo", label: "TOTAL PROMO 184m²", col: 8, row: 3, w: 1, h: 7 },
-    { id: "ch-blue-r1", zoneId: "grocery-blue", label: "Kệ xanh R · 1–7", col: 10, row: 3, w: 5, h: 1 },
-    { id: "ch-co-3", zoneId: "checkout", label: "CO 7–9", col: 16, row: 3, w: 2, h: 1 },
+    { id: "ch-bakery", zoneId: "bakery", label: "Chế biến bánh mì", col: 6, row: 2, w: 4, h: 1 },
+    { id: "ch-cake", zoneId: "bakery", label: "Labo bánh ngọt", col: 10, row: 2, w: 2, h: 1 },
+    { id: "ch-cold-bakery", zoneId: "cold", label: "P. lạnh bánh", col: 12, row: 2, w: 2, h: 1 },
+    { id: "ch-trolley", zoneId: "bakery", label: "Bakery trolley", col: 14, row: 2, w: 2, h: 1 },
+    { id: "ch-co-3", zoneId: "checkout", label: "CO 7–9", col: 16, row: 2, w: 2, h: 1 },
 
-    { id: "ch-blue-l2", zoneId: "grocery-blue", label: "Kệ xanh L · 8–14", col: 1, row: 4, w: 6, h: 1 },
-    { id: "ch-blue-r2", zoneId: "grocery-blue", label: "Kệ xanh R · 8–14", col: 10, row: 4, w: 5, h: 1 },
+    // —— Đảo tủ mát bán (CRYSTAL) + thực phẩm tươi ——
+    { id: "ch-wall-l", zoneId: "cooler", label: "Tủ tường deli", col: 0, row: 4, w: 1, h: 5 },
+    { id: "ch-lau", zoneId: "cooler", label: "Lẩu", col: 1, row: 4, w: 2, h: 1 },
+    { id: "ch-thit-tu", zoneId: "cooler", label: "Thịt", col: 3, row: 4, w: 2, h: 1 },
+    { id: "ch-hai-san", zoneId: "cooler", label: "Hải sản", col: 5, row: 4, w: 2, h: 1 },
+    { id: "ch-pha-che", zoneId: "cooler", label: "TP pha chế sẵn", col: 7, row: 4, w: 2, h: 1 },
+    { id: "ch-nhan-rieng", zoneId: "cooler", label: "Nhãn hàng riêng", col: 9, row: 4, w: 1, h: 1 },
+    { id: "ch-svaba", zoneId: "cooler", label: "SVABA H900", col: 11, row: 4, w: 2, h: 1 },
+    { id: "ch-trai-tn", zoneId: "fruit", label: "Trái cây trong nước", col: 13, row: 4, w: 2, h: 1 },
+    { id: "ch-su-kien", zoneId: "promo", label: "Khu sự kiện", col: 15, row: 4, w: 1, h: 2 },
     { id: "ch-co-4", zoneId: "checkout", label: "CO 10–12", col: 16, row: 4, w: 2, h: 1 },
 
-    // —— Bách hóa nâu (nhiều hàng như bản vẽ) ——
-    { id: "ch-bh-l1", zoneId: "grocery", label: "Dầu ăn · gia vị", col: 1, row: 5, w: 6, h: 1 },
-    { id: "ch-bh-r1", zoneId: "grocery", label: "Bánh kẹo", col: 10, row: 5, w: 5, h: 1 },
+    { id: "ch-rau", zoneId: "green-cold", label: "Rau củ", col: 1, row: 5, w: 2, h: 1 },
+    { id: "ch-chay", zoneId: "green-cold", label: "TP chay", col: 3, row: 5, w: 2, h: 1 },
+    { id: "ch-vien", zoneId: "cooler", label: "Các loại viên", col: 5, row: 5, w: 2, h: 1 },
+    { id: "ch-dimsum", zoneId: "cooler", label: "Dimsum", col: 7, row: 5, w: 2, h: 1 },
+    { id: "ch-kem", zoneId: "frozen", label: "Kem", col: 9, row: 5, w: 1, h: 1 },
+    { id: "ch-thit-kho", zoneId: "dry-island", label: "Thịt / cá khô", col: 11, row: 5, w: 2, h: 1 },
+    { id: "ch-trai-say", zoneId: "dry-island", label: "Trái sấy / hạt", col: 13, row: 5, w: 1, h: 1 },
+    { id: "ch-trai-nk", zoneId: "fruit", label: "Trái cây nhập", col: 14, row: 5, w: 1, h: 1 },
     { id: "ch-co-5", zoneId: "checkout", label: "CO 13–15", col: 16, row: 5, w: 2, h: 1 },
 
-    { id: "ch-bh-l2", zoneId: "grocery", label: "Gạo · đồ khô · mì", col: 1, row: 6, w: 6, h: 1 },
-    { id: "ch-bh-r2", zoneId: "grocery", label: "Đồ uống", col: 10, row: 6, w: 5, h: 1 },
-    { id: "ch-co-6", zoneId: "checkout", label: "CO 16–18", col: 16, row: 6, w: 2, h: 1 },
+    // —— Kệ xanh + TOTAL PROMO + bách hóa ——
+    { id: "ch-blue-l1", zoneId: "grocery-blue", label: "Kệ xanh L · 1–7", col: 1, row: 7, w: 6, h: 1 },
+    { id: "ch-promo", zoneId: "promo", label: "TOTAL PROMO 184m²", col: 8, row: 7, w: 1, h: 5 },
+    { id: "ch-blue-r1", zoneId: "grocery-blue", label: "Kệ xanh R · 1–7", col: 10, row: 7, w: 5, h: 1 },
+    { id: "ch-co-6", zoneId: "checkout", label: "CO 16–18", col: 16, row: 7, w: 2, h: 1 },
 
-    { id: "ch-bh-l3", zoneId: "grocery", label: "Snack · bánh", col: 1, row: 7, w: 6, h: 1 },
-    { id: "ch-hba", zoneId: "hba", label: "HBA 194m²", col: 10, row: 7, w: 5, h: 2 },
+    { id: "ch-blue-l2", zoneId: "grocery-blue", label: "Kệ xanh L · 8–14", col: 1, row: 8, w: 6, h: 1 },
+    { id: "ch-blue-r2", zoneId: "grocery-blue", label: "Kệ xanh R · 8–14", col: 10, row: 8, w: 5, h: 1 },
 
-    { id: "ch-bh-l4", zoneId: "grocery", label: "Đồ hộp · sữa", col: 1, row: 8, w: 6, h: 1 },
+    { id: "ch-bh-l1", zoneId: "grocery", label: "Dầu ăn · gia vị", col: 1, row: 9, w: 6, h: 1 },
+    { id: "ch-bh-r1", zoneId: "grocery", label: "Bánh kẹo", col: 10, row: 9, w: 5, h: 1 },
 
-    { id: "ch-bh-l5", zoneId: "grocery", label: "Gia dụng nhỏ", col: 1, row: 9, w: 6, h: 1 },
-    { id: "ch-bh-r3", zoneId: "grocery", label: "Chăm sóc cá nhân", col: 10, row: 9, w: 5, h: 1 },
+    { id: "ch-bh-l2", zoneId: "grocery", label: "Gạo · đồ khô · mì", col: 1, row: 10, w: 6, h: 1 },
+    { id: "ch-hba", zoneId: "hba", label: "HBA 194m²", col: 10, row: 10, w: 5, h: 2 },
+
+    { id: "ch-bh-l3", zoneId: "grocery", label: "Snack · bánh", col: 1, row: 11, w: 6, h: 1 },
 
     // —— HOME / HARD / SOFT ——
-    { id: "ch-home-1", zoneId: "home", label: "Home 1", col: 0, row: 11, w: 2, h: 3 },
-    { id: "ch-home-2", zoneId: "home", label: "Home 2", col: 2, row: 11, w: 2, h: 3 },
-    { id: "ch-home-3", zoneId: "home", label: "Home 3", col: 4, row: 11, w: 2, h: 3 },
-    { id: "ch-hard-1", zoneId: "hard", label: "Hard 1", col: 6, row: 11, w: 2, h: 3 },
-    { id: "ch-hard-2", zoneId: "hard", label: "Hard 2", col: 8, row: 11, w: 2, h: 3 },
-    { id: "ch-hard-3", zoneId: "hard", label: "Hard 3", col: 10, row: 11, w: 2, h: 3 },
-    { id: "ch-soft-1", zoneId: "soft", label: "Soft 1", col: 12, row: 11, w: 2, h: 3 },
-    { id: "ch-soft-2", zoneId: "soft", label: "Soft 2", col: 14, row: 11, w: 2, h: 3 },
-    { id: "ch-soft-3", zoneId: "soft", label: "Soft 3", col: 16, row: 11, w: 2, h: 3 },
+    { id: "ch-home-1", zoneId: "home", label: "Home 1", col: 0, row: 13, w: 2, h: 3 },
+    { id: "ch-home-2", zoneId: "home", label: "Home 2", col: 2, row: 13, w: 2, h: 3 },
+    { id: "ch-home-3", zoneId: "home", label: "Home 3", col: 4, row: 13, w: 2, h: 3 },
+    { id: "ch-hard-1", zoneId: "hard", label: "Hard 1", col: 6, row: 13, w: 2, h: 3 },
+    { id: "ch-hard-2", zoneId: "hard", label: "Hard 2", col: 8, row: 13, w: 2, h: 3 },
+    { id: "ch-hard-3", zoneId: "hard", label: "Hard 3", col: 10, row: 13, w: 2, h: 3 },
+    { id: "ch-soft-1", zoneId: "soft", label: "Soft 1", col: 12, row: 13, w: 2, h: 3 },
+    { id: "ch-soft-2", zoneId: "soft", label: "Soft 2", col: 14, row: 13, w: 2, h: 3 },
+    { id: "ch-soft-3", zoneId: "soft", label: "Soft 3", col: 16, row: 13, w: 2, h: 3 },
   ],
 };
 
 /**
- * Kho — bãi xuất nhập + delivery dock + STORAGE kệ (492m²) theo bản vẽ kho.
+ * Kho — chỉ bãi xuất nhập + delivery dock + STORAGE kệ (không gồm LABO cửa hàng).
  */
 export const WAREHOUSE_FLOOR: FloorPlan = {
   id: "kho",
@@ -214,7 +229,6 @@ export const WAREHOUSE_FLOOR: FloorPlan = {
   cols: 16,
   rows: 12,
   slots: [
-    // —— Trái: bãi / dock / phụ trợ ——
     { id: "kho-loading", zoneId: "loading", label: "Bãi xuất nhập ø16m", col: 0, row: 0, w: 3, h: 4 },
     { id: "kho-truck-1", zoneId: "loading", label: "Xe 1", col: 0, row: 4, w: 3, h: 1 },
     { id: "kho-truck-2", zoneId: "loading", label: "Xe 2", col: 0, row: 5, w: 3, h: 1 },
@@ -224,13 +238,16 @@ export const WAREHOUSE_FLOOR: FloorPlan = {
     { id: "kho-lift", zoneId: "lift", label: "Goods lift 27m²", col: 7, row: 0, w: 3, h: 2 },
     { id: "kho-stair", zoneId: "service", label: "Cầu thang DP150", col: 14, row: 0, w: 2, h: 1 },
 
-    { id: "kho-dock", zoneId: "dock", label: "Delivery dock 104m²", col: 3, row: 1, w: 4, h: 3 },
-    { id: "kho-receive", zoneId: "receiving", label: "Receiving 6m²", col: 3, row: 4, w: 2, h: 1 },
-    { id: "kho-waste-pf", zoneId: "waste", label: "Rác thực phẩm 7m²", col: 5, row: 4, w: 2, h: 1 },
-    { id: "kho-basket", zoneId: "service", label: "Cleaning basket 8m²", col: 3, row: 5, w: 2, h: 1 },
-    { id: "kho-wc", zoneId: "service", label: "WC / Janitor", col: 5, row: 5, w: 2, h: 1 },
+    { id: "kho-dock", zoneId: "dock", label: "Delivery dock 104m²", col: 3, row: 1, w: 4, h: 4 },
+    { id: "kho-receive", zoneId: "receiving", label: "Receiving 6m²", col: 7, row: 2, w: 2, h: 1 },
+    { id: "kho-waste-pf", zoneId: "waste", label: "Rác thực phẩm 7m²", col: 7, row: 3, w: 2, h: 1 },
+    { id: "kho-basket", zoneId: "service", label: "Cleaning basket 8m²", col: 7, row: 4, w: 2, h: 1 },
+    { id: "kho-wc", zoneId: "service", label: "WC / Janitor", col: 3, row: 5, w: 2, h: 1 },
+    { id: "kho-janitor", zoneId: "service", label: "Sink / shower", col: 5, row: 5, w: 2, h: 1 },
 
-    // —— Phải: STORAGE racking (cột kệ nâu) ——
+    { id: "kho-storage-label", zoneId: "rack", label: "STORAGE 492m²", col: 10, row: 0, w: 4, h: 1 },
+    { id: "kho-carton", zoneId: "carton", label: "Carton 16m²", col: 14, row: 1, w: 1, h: 2 },
+
     { id: "kho-rack-a1", zoneId: "rack", label: "Kệ A1", col: 10, row: 1, w: 1, h: 3 },
     { id: "kho-rack-a2", zoneId: "rack", label: "Kệ A2", col: 10, row: 5, w: 1, h: 2 },
     { id: "kho-rack-a3", zoneId: "rack", label: "Kệ A3", col: 10, row: 8, w: 1, h: 3 },
@@ -247,22 +264,10 @@ export const WAREHOUSE_FLOOR: FloorPlan = {
 
     { id: "kho-rack-d1", zoneId: "rack", label: "Kệ D tường", col: 15, row: 1, w: 1, h: 10 },
 
-    { id: "kho-storage-label", zoneId: "rack", label: "STORAGE 492m²", col: 10, row: 0, w: 4, h: 1 },
-    { id: "kho-carton", zoneId: "carton", label: "Carton 16m²", col: 14, row: 1, w: 1, h: 2 },
-
-    // —— Dải dịch vụ trái dưới ——
     { id: "kho-manager", zoneId: "service", label: "Manager", col: 0, row: 7, w: 2, h: 1 },
-    { id: "kho-electric", zoneId: "service", label: "Hyper electric 17m²", col: 0, row: 8, w: 3, h: 2 },
-    { id: "kho-janitor", zoneId: "service", label: "Janitor / sink", col: 3, row: 7, w: 2, h: 1 },
-    { id: "kho-shower", zoneId: "service", label: "Shower", col: 5, row: 7, w: 2, h: 1 },
-
-    // —— LABO / lạnh sát kho (mép trên phải của dock) ——
-    { id: "kho-dong", zoneId: "frozen", label: "Phòng đông lạnh", col: 7, row: 2, w: 2, h: 2 },
-    { id: "kho-rau-lanh", zoneId: "green-cold", label: "Rau quả lạnh", col: 7, row: 4, w: 2, h: 1 },
-    { id: "kho-deli", zoneId: "deli", label: "Deli / sushi BOH", col: 7, row: 5, w: 2, h: 1 },
-    { id: "kho-ca", zoneId: "fishery", label: "Chế biến cá", col: 7, row: 6, w: 1, h: 1 },
-    { id: "kho-thit", zoneId: "butchery", label: "Chế biến thịt", col: 8, row: 6, w: 1, h: 1 },
-    { id: "kho-bakery", zoneId: "bakery", label: "Chế biến bánh", col: 7, row: 7, w: 2, h: 2 },
+    { id: "kho-electric", zoneId: "service", label: "Hyper electric 17m²", col: 0, row: 8, w: 3, h: 3 },
+    { id: "kho-staging", zoneId: "staging", label: "Khu chờ xuất", col: 3, row: 7, w: 4, h: 2 },
+    { id: "kho-pallet", zoneId: "receiving", label: "Pallet nhận", col: 7, row: 7, w: 2, h: 2 },
   ],
 };
 

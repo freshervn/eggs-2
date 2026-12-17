@@ -20,8 +20,9 @@ export type ShelfcodeState = {
   placements: Placement[];
 };
 
-export const STORAGE_KEY = "shelfcode.v7";
+export const STORAGE_KEY = "shelfcode.v8";
 const LEGACY_KEYS = [
+  "shelfcode.v7",
   "shelfcode.v6",
   "shelfcode.v5",
   "shelfcode.v4",
